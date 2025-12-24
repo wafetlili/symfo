@@ -1,0 +1,1148 @@
+{# templates/user/notifications.html.twig #}
+
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyGlotMate - Mes Notifications</title>
+    <link rel="icon" type="image/x-icon" href="/img/ic.png">
+
+    <!-- CSS Externes -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- SweetAlert2 pour les popups -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <style>
+        /* ============================================
+           VARIABLES GLOBALES
+        ============================================ */
+        :root {
+            --primary-color: #8b5cf6;
+            --secondary-color: #ec4899;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --danger-color: #ef4444;
+            --dark-color: #1e1e2d;
+            --light-color: #f8fafc;
+            --transition-speed: 0.4s;
+            --card-shadow: 0 8px 20px rgba(139, 92, 246, 0.1);
+            --hover-shadow: 0 15px 30px rgba(139, 92, 246, 0.15);
+            --border-radius: 12px;
+        }
+
+        [data-bs-theme="dark"] {
+            --light-color: #1e1e2d;
+            --dark-color: #f8fafc;
+        }
+
+        /* ============================================
+           RESET ET BASE
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: background var(--transition-speed);
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+        }
+
+        /* ============================================
+           LAYOUT EN PLEINE LARGEUR
+        ============================================ */
+        .full-width-container {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content-full {
+            flex: 1;
+            width: 100%;
+            padding: 2rem;
+            animation: fadeIn 0.8s ease-out;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ============================================
+           NAVBAR SUPÉRIEURE
+        ============================================ */
+        .navbar-full {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+            padding: 1rem 2rem;
+            width: 100%;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        [data-bs-theme="dark"] .navbar-full {
+            background: rgba(30, 30, 45, 0.95);
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .navbar-brand-full {
+            font-weight: 800;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .theme-toggle-btn-full {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 12px;
+            width: 45px;
+            height: 45px;
+            color: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+        }
+
+        .theme-toggle-btn-full:hover {
+            transform: rotate(15deg) scale(1.1);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        /* ============================================
+           COMPOSANTS DE CONTENU
+        ============================================ */
+        .page-header-full {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(139, 92, 246, 0.1);
+        }
+
+        .page-title-full {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle-full {
+            color: #6b7280;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        [data-bs-theme="dark"] .page-subtitle-full {
+            color: #9ca3af;
+        }
+
+        /* ============================================
+           CARTES ET COMPOSANTS
+        ============================================ */
+        .card-full {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(139, 92, 246, 0.08);
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        [data-bs-theme="dark"] .card-full {
+            background: #252540;
+            border-color: rgba(139, 92, 246, 0.15);
+        }
+
+        .card-full:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        /* ============================================
+           NOTIFICATIONS
+        ============================================ */
+        .notification-section-full {
+            width: 100%;
+        }
+
+        .notification-header-full {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(139, 92, 246, 0.1);
+        }
+
+        .notification-title-full {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+        }
+
+        [data-bs-theme="dark"] .notification-title-full {
+            color: var(--light-color);
+        }
+
+        .notification-badge-full {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Item de notification */
+        .notification-item-full {
+            background: rgba(139, 92, 246, 0.04);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 5px solid var(--primary-color);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(139, 92, 246, 0.08);
+            width: 100%;
+        }
+
+        [data-bs-theme="dark"] .notification-item-full {
+            background: rgba(139, 92, 246, 0.08);
+        }
+
+        .notification-item-full:hover {
+            background: rgba(139, 92, 246, 0.08);
+            transform: translateY(-3px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .notification-item-full.unread {
+            border-left-color: var(--info-color);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        [data-bs-theme="dark"] .notification-item-full.unread {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Icône de notification */
+        .notification-icon-full {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: white;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .icon-new-course-full {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .icon-quiz-full {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+        }
+
+        .icon-achievement-full {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+        }
+
+        .icon-message-full {
+            background: linear-gradient(135deg, var(--info-color), #1d4ed8);
+        }
+
+        .icon-default-full {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+        }
+
+        /* Contenu de notification */
+        .notification-content-full {
+            flex: 1;
+        }
+
+        .notification-title-item-full {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        [data-bs-theme="dark"] .notification-title-item-full {
+            color: var(--light-color);
+        }
+
+        .notification-title-item-full.unread {
+            color: var(--primary-color);
+        }
+
+        .notification-message-full {
+            color: #6b7280;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        [data-bs-theme="dark"] .notification-message-full {
+            color: #9ca3af;
+        }
+
+        .notification-meta-full {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            font-size: 0.85rem;
+        }
+
+        .notification-time-full {
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        [data-bs-theme="dark"] .notification-time-full {
+            color: #9ca3af;
+        }
+
+        .notification-link-full {
+            color: var(--primary-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .notification-link-full:hover {
+            color: var(--secondary-color);
+            transform: translateX(3px);
+        }
+
+        /* ============================================
+           BOUTONS
+        ============================================ */
+        .btn-mark-read-full {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 10px;
+            padding: 0.6rem 1.2rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+        }
+
+        .btn-mark-read-full:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-mark-all-read-full {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            border: none;
+            border-radius: 12px;
+            padding: 0.8rem 1.8rem;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-mark-all-read-full:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-back-full {
+            background: linear-gradient(135deg, var(--info-color), #1d4ed8);
+            border: none;
+            border-radius: 12px;
+            padding: 0.8rem 1.8rem;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-back-full:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        /* ============================================
+           UTILISATEUR
+        ============================================ */
+        .user-avatar-full {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 10px rgba(139, 92, 246, 0.2);
+        }
+
+        .user-avatar-full:hover {
+            transform: scale(1.1);
+        }
+
+        .notification-badge-nav {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50%;
+            font-size: 0.75rem;
+            font-weight: 600;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+        }
+
+        /* ============================================
+           ÉTAT VIDE
+        ============================================ */
+        .empty-state-full {
+            text-align: center;
+            padding: 4rem 2rem;
+            width: 100%;
+        }
+
+        .empty-icon-full {
+            font-size: 5rem;
+            color: rgba(139, 92, 246, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .empty-title-full {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+
+        .empty-description-full {
+            color: #9ca3af;
+            font-size: 1rem;
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+
+        [data-bs-theme="dark"] .empty-title-full {
+            color: #9ca3af;
+        }
+
+        [data-bs-theme="dark"] .empty-description-full {
+            color: #cbd5e1;
+        }
+
+        /* ============================================
+           SCROLLBAR PERSONNALISÉE
+        ============================================ */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+        ============================================ */
+        @media (max-width: 768px) {
+            .main-content-full {
+                padding: 1.5rem;
+            }
+
+            .navbar-full {
+                padding: 1rem;
+            }
+
+            .page-title-full {
+                font-size: 1.8rem;
+            }
+
+            .notification-item-full {
+                padding: 1.25rem;
+            }
+
+            .notification-icon-full {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+                margin-right: 1rem;
+            }
+
+            .btn-mark-all-read-full,
+            .btn-back-full {
+                padding: 0.7rem 1.5rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-content-full {
+                padding: 1rem;
+            }
+
+            .notification-header-full {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .notification-item-full {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .notification-meta-full {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+        }
+
+        /* ============================================
+           ANIMATIONS
+        ============================================ */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Conteneur principal en pleine largeur -->
+<div class="full-width-container">
+    <!-- Navigation supérieure -->
+    <nav class="navbar navbar-expand-lg navbar-full">
+        <div class="container-fluid">
+            <!-- Logo et titre -->
+            <a class="navbar-brand navbar-brand-full" href="{{ path('user_dashboard') }}">
+                <i class="fas fa-language me-2"></i>PolyGlot<span class="text-warning">Mate</span>
+            </a>
+
+            <div class="d-flex align-items-center gap-3 ms-auto">
+                <!-- Bouton thème -->
+                <button class="btn theme-toggle-btn-full" id="theme-switch" type="button">
+                    <i class="fas fa-sun"></i>
+                </button>
+
+                <!-- Menu de navigation rapide -->
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-bolt"></i>
+                        Menu rapide
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="{{ path('user_dashboard') }}"><i class="fas fa-home me-2"></i>Tableau de bord</a></li>
+                        <li><a class="dropdown-item" href="{{ path('app_user_cours_index') }}"><i class="fas fa-book me-2"></i>Mes cours</a></li>
+                        <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="fas fa-chart-line me-2"></i>Ma progression</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                    </ul>
+                </div>
+
+                <!-- Notifications -->
+                <div class="dropdown position-relative">
+                    <button class="btn btn-icon position-relative" type="button" id="notificationBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-bell fa-lg"></i>
+                        {% if unreadCount > 0 %}
+                            <span class="notification-badge-nav">
+                                {{ unreadCount }}
+                            </span>
+                        {% endif %}
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end p-0" style="min-width: 350px;">
+                        <div class="p-3 border-bottom">
+                            <h6 class="mb-0 fw-bold">Notifications récentes</h6>
+                        </div>
+                        <div class="notification-list" style="max-height: 400px; overflow-y: auto;">
+                            {% if notifications|length > 0 %}
+                                {% for notification in notifications|slice(0, 3) %}
+                                    <div class="p-3 border-bottom notification-preview">
+                                        <div class="d-flex align-items-start">
+                                            <div class="notification-icon-full {{ 'icon-' ~ notification.type ~ '-full' }}">
+                                                {% if notification.type == 'new_course' %}
+                                                    <i class="fas fa-book"></i>
+                                                {% elseif notification.type == 'quiz_completed' %}
+                                                    <i class="fas fa-check-circle"></i>
+                                                {% else %}
+                                                    <i class="{{ notification.icon|default('fas fa-bell') }}"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">{{ notification.title|slice(0, 40) }}{% if notification.title|length > 40 %}...{% endif %}</h6>
+                                                <small class="text-muted">{{ notification.createdAt|date('H:i') }}</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="p-4 text-center">
+                                    <i class="fas fa-bell-slash fa-2x text-muted mb-3"></i>
+                                    <p class="text-muted mb-0">Aucune notification</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="p-3 border-top">
+                            <a href="{{ path('notifications_index') }}" class="btn btn-sm btn-outline-primary w-100">
+                                Voir toutes les notifications
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profil utilisateur -->
+                <div class="dropdown">
+                    <button class="btn dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <div class="user-avatar-full">
+                            <span>
+                                {% if app.user %}
+                                    {{ (app.user.username)|first|upper }}
+                                {% else %}
+                                    U
+                                {% endif %}
+                            </span>
+                        </div>
+                        <span class="d-none d-md-inline">
+                            {% if app.user %}
+                                {{ app.user.username }}
+                            {% else %}
+                                Utilisateur
+                            {% endif %}
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li class="dropdown-header">
+                            <strong>
+                                {% if app.user %}
+                                    {{ app.user.username }}
+                                {% else %}
+                                    Utilisateur
+                                {% endif %}
+                            </strong>
+                            <br>
+                            <small class="text-muted">
+                                {% if app.user %}
+                                    {{ app.user.email }}
+                                {% else %}
+                                    Non connecté
+                                {% endif %}
+                            </small>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="fas fa-user me-2"></i>Mon profil</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Paramètres</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ path('app_logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Déconnexion</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenu principal en pleine largeur -->
+    <main class="main-content-full">
+        <!-- En-tête de page -->
+        <div class="page-header-full">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h1 class="page-title-full">
+                        <i class="fas fa-bell me-3"></i>
+                        Mes Notifications
+                    </h1>
+                    <p class="page-subtitle-full">
+                        Consultez toutes vos notifications et activités récentes
+                    </p>
+                </div>
+                {% if unreadCount > 0 %}
+                    <span class="notification-badge-full">
+                        <i class="fas fa-circle me-1"></i>{{ unreadCount }} non lue(s)
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Section des notifications -->
+        <div class="notification-section-full">
+            <!-- En-tête des notifications -->
+            <div class="notification-header-full">
+                <h2 class="notification-title-full">
+                    Toutes les notifications
+                </h2>
+                <div class="d-flex gap-2">
+                    <a href="{{ path('user_dashboard') }}" class="btn btn-back-full">
+                        <i class="fas fa-arrow-left me-1"></i>
+                        Retour au tableau de bord
+                    </a>
+                    {% if unreadCount > 0 %}
+                        <button class="btn btn-mark-all-read-full" onclick="markAllAsRead()">
+                            <i class="fas fa-check-double me-1"></i>
+                            Tout marquer comme lu
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Conteneur des notifications -->
+            <div class="card-full">
+                {% if notifications|length > 0 %}
+                    <!-- Liste des notifications -->
+                    <div id="notificationsList" class="fade-in">
+                        {% for notification in notifications %}
+                            <div class="notification-item-full {% if not notification.isRead %}unread{% endif %}"
+                                 id="notification-{{ notification.id }}">
+                                <div class="d-flex align-items-start">
+                                    <!-- Icône de notification -->
+                                    <div class="notification-icon-full {{ notification.icon ? 'icon-' ~ notification.type ~ '-full' : 'icon-default-full' }}">
+                                        {% if notification.type == 'new_course' %}
+                                            <i class="fas fa-book"></i>
+                                        {% elseif notification.type == 'quiz_completed' %}
+                                            <i class="fas fa-check-circle"></i>
+                                        {% elseif notification.type == 'achievement' %}
+                                            <i class="fas fa-trophy"></i>
+                                        {% elseif notification.type == 'message' %}
+                                            <i class="fas fa-comment"></i>
+                                        {% else %}
+                                            <i class="{{ notification.icon|default('fas fa-bell') }}"></i>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Contenu de la notification -->
+                                    <div class="notification-content-full">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h4 class="notification-title-item-full {% if not notification.isRead %}unread{% endif %}">
+                                                    {{ notification.title }}
+                                                </h4>
+                                                <p class="notification-message-full">
+                                                    {{ notification.message }}
+                                                </p>
+                                                <div class="notification-meta-full">
+                                                    <span class="notification-time-full">
+                                                        <i class="far fa-clock me-1"></i>
+                                                        {{ notification.createdAt|date('d/m/Y à H:i') }}
+                                                    </span>
+                                                    {% if notification.link %}
+                                                        <a href="{{ notification.link }}" class="notification-link-full">
+                                                            <i class="fas fa-external-link-alt me-1"></i>
+                                                            Voir plus
+                                                        </a>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+
+                                            <!-- Actions -->
+                                            <div class="ms-3">
+                                                {% if not notification.isRead %}
+                                                    <button class="btn btn-mark-read-full"
+                                                            onclick="markAsRead({{ notification.id }})">
+                                                        <i class="fas fa-check me-1"></i>
+                                                        Marquer comme lu
+                                                    </button>
+                                                {% else %}
+                                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">
+                                                        <i class="fas fa-check-circle me-1"></i>
+                                                        Déjà lu
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Statistiques -->
+                    <div class="text-center mt-5 pt-4 border-top">
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 rounded bg-light">
+                                    <h3 class="text-primary mb-0">{{ notifications|length }}</h3>
+                                    <small class="text-muted">Total des notifications</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 rounded bg-light">
+                                    <h3 class="text-success mb-0">{{ notifications|filter(n => n.isRead)|length }}</h3>
+                                    <small class="text-muted">Notifications lues</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 rounded bg-light">
+                                    <h3 class="text-warning mb-0">{{ unreadCount }}</h3>
+                                    <small class="text-muted">Notifications non lues</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                {% else %}
+                    <!-- État vide -->
+                    <div class="empty-state-full">
+                        <div class="empty-icon-full">
+                            <i class="fas fa-bell-slash"></i>
+                        </div>
+                        <h3 class="empty-title-full">Aucune notification pour le moment</h3>
+                        <p class="empty-description-full">
+                            Vous n'avez pas encore de notifications. Elles apparaîtront ici lorsque vous recevrez
+                            des mises à jour, des nouveaux cours, des résultats de quiz ou des messages.
+                        </p>
+                        <div class="mt-4">
+                            <a href="{{ path('user_dashboard') }}" class="btn btn-back-full">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Retour au tableau de bord
+                            </a>
+                            <a href="{{ path('app_user_cours_index') }}" class="btn btn-primary ms-2">
+                                <i class="fas fa-book me-2"></i>
+                                Explorer les cours
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Scripts JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // ============================================
+    // VARIABLES GLOBALES
+    // ============================================
+    let currentTheme = localStorage.getItem('theme') || 'light';
+
+    // ============================================
+    // FONCTIONS D'INITIALISATION
+    // ============================================
+    function initializeTheme() {
+        document.documentElement.setAttribute('data-bs-theme', currentTheme);
+        const themeIcon = document.getElementById('theme-switch')?.querySelector('i');
+        if (themeIcon) {
+            themeIcon.className = currentTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+    }
+
+    // ============================================
+    // FONCTIONS DE GESTION DU THÈME
+    // ============================================
+    function toggleTheme() {
+        currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-bs-theme', currentTheme);
+        const themeIcon = document.getElementById('theme-switch')?.querySelector('i');
+        if (themeIcon) {
+            themeIcon.className = currentTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+        localStorage.setItem('theme', currentTheme);
+    }
+
+    // ============================================
+    // FONCTIONS DE NOTIFICATIONS
+    // ============================================
+    async function markAsRead(notificationId) {
+        try {
+            const response = await fetch('/notification/mark-read/' + notificationId, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Mettre à jour l'affichage
+                const notificationElement = document.getElementById('notification-' + notificationId);
+                if (notificationElement) {
+                    notificationElement.classList.remove('unread');
+
+                    // Mettre à jour le titre
+                    const title = notificationElement.querySelector('.notification-title-item-full');
+                    if (title) {
+                        title.classList.remove('unread');
+                    }
+
+                    // Mettre à jour le bouton
+                    const button = notificationElement.querySelector('.btn-mark-read-full');
+                    if (button) {
+                        button.outerHTML = `
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">
+                                <i class="fas fa-check-circle me-1"></i>
+                                Déjà lu
+                            </span>
+                        `;
+                    }
+
+                    // Animation
+                    notificationElement.classList.add('slide-in-right');
+                }
+
+                // Mettre à jour les badges
+                updateNotificationBadges(data.unreadCount);
+
+                // Afficher une confirmation
+                showToast('Notification marquée comme lue', 'success');
+            }
+        } catch (error) {
+            console.error('Erreur:', error);
+            showToast('Erreur lors de la mise à jour', 'error');
+        }
+    }
+
+    async function markAllAsRead() {
+        try {
+            const response = await fetch('/notification/mark-all-read', {
+                method: 'POST',
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Mettre à jour toutes les notifications
+                const notificationElements = document.querySelectorAll('.notification-item-full.unread');
+                notificationElements.forEach(element => {
+                    element.classList.remove('unread');
+
+                    // Mettre à jour le titre
+                    const title = element.querySelector('.notification-title-item-full');
+                    if (title) {
+                        title.classList.remove('unread');
+                    }
+
+                    // Mettre à jour le bouton
+                    const button = element.querySelector('.btn-mark-read-full');
+                    if (button) {
+                        button.outerHTML = `
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">
+                                <i class="fas fa-check-circle me-1"></i>
+                                Déjà lu
+                            </span>
+                        `;
+                    }
+
+                    // Animation
+                    element.classList.add('slide-in-right');
+                });
+
+                // Mettre à jour les badges
+                updateNotificationBadges(0);
+
+                // Mettre à jour le bouton "Tout marquer comme lu"
+                const markAllBtn = document.querySelector('.btn-mark-all-read-full');
+                if (markAllBtn) {
+                    markAllBtn.style.display = 'none';
+                }
+
+                // Afficher une confirmation
+                showToast('Toutes les notifications ont été marquées comme lues', 'success');
+            }
+        } catch (error) {
+            console.error('Erreur:', error);
+            showToast('Erreur lors de la mise à jour', 'error');
+        }
+    }
+
+    function updateNotificationBadges(count) {
+        // Badge dans la navbar
+        const navBadge = document.querySelector('.notification-badge-nav');
+        const headerBadge = document.querySelector('.notification-badge-full');
+
+        if (count > 0) {
+            if (navBadge) {
+                navBadge.textContent = count;
+                navBadge.style.display = 'flex';
+            }
+            if (headerBadge) {
+                headerBadge.innerHTML = `<i class="fas fa-circle me-1"></i>${count} non lue(s)`;
+                headerBadge.style.display = 'inline-block';
+            }
+        } else {
+            if (navBadge) {
+                navBadge.style.display = 'none';
+            }
+            if (headerBadge) {
+                headerBadge.style.display = 'none';
+            }
+        }
+
+        // Mettre à jour les statistiques
+        updateStatistics();
+    }
+
+    function updateStatistics() {
+        const total = document.querySelectorAll('.notification-item-full').length;
+        const read = document.querySelectorAll('.notification-item-full:not(.unread)').length;
+        const unread = total - read;
+
+        // Mettre à jour les compteurs
+        const totalEl = document.querySelector('.row .col-md-4:nth-child(1) h3');
+        const readEl = document.querySelector('.row .col-md-4:nth-child(2) h3');
+        const unreadEl = document.querySelector('.row .col-md-4:nth-child(3) h3');
+
+        if (totalEl) totalEl.textContent = total;
+        if (readEl) readEl.textContent = read;
+        if (unreadEl) unreadEl.textContent = unread;
+    }
+
+    // ============================================
+    // FONCTIONS D'UTILITÉ
+    // ============================================
+    function showToast(message, type = 'info') {
+        // Créer la notification toast
+        const toast = document.createElement('div');
+        toast.className = `position-fixed top-20 end-20 p-3 rounded shadow-lg slide-in-right`;
+        toast.style.cssText = `
+            background: ${type === 'success' ? 'linear-gradient(135deg, #10b981, #059669)' :
+            type === 'error' ? 'linear-gradient(135deg, #ef4444, #dc2626)' :
+                'linear-gradient(135deg, #3b82f6, #1d4ed8)'};
+            color: white;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 400px;
+            border-radius: 12px;
+        `;
+        toast.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <strong style="font-size: 0.95rem;">${message}</strong>
+                </div>
+                <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+        `;
+        document.body.appendChild(toast);
+
+        // Supprimer après 3 secondes
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.remove();
+            }
+        }, 3000);
+    }
+
+    // ============================================
+    // ÉVÉNEMENTS
+    // ============================================
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initialiser le thème
+        initializeTheme();
+
+        // Événements des boutons
+        const themeSwitchBtn = document.getElementById('theme-switch');
+        if (themeSwitchBtn) {
+            themeSwitchBtn.addEventListener('click', toggleTheme);
+        }
+
+        // Ajouter l'animation slideInRight
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(30px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Mettre à jour les statistiques au chargement
+        updateStatistics();
+    });
+</script>
+</body>
+</html>

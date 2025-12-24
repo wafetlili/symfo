@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | PolyGlotMate</title>
+    <link rel="icon" type="image/x-icon" href="/img/ic.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Montserrat:wght@200;400;600&display=swap" rel="stylesheet">
+
+    <!-- Icon Fonts -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Libraries -->
+    <link href="{{ asset('lib/animate/animate.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('lib/lightbox/css/lightbox.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('lib/owlcarousel/assets/owl.carousel.min.css') }}" rel="stylesheet">
+
+    <!-- Bootstrap & Custom CSS -->
+    <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+    <link href="{{ asset('form.css') }}" rel="stylesheet">
+
+
+</head>
+<body>
+
+<!-- Navbar start -->
+<div class="container-fluid border-bottom bg-light wow fadeIn" data-wow-delay="0.1s">
+    <div class="container topbar bg-primary d-none d-lg-block py-2" style="border-radius: 0 40px">
+        <div class="d-flex justify-content-between">
+            <div class="top-info ps-2">
+                <small class="me-3"><i class="fas fa-map-marker-alt me-2 text-secondary"></i> <a href="#" class="text-white">Tunis,Tunisia</a></small>
+                <small class="me-3"><i class="fas fa-envelope me-2 text-secondary"></i><a href="#" class="text-white">PolyGlotMate@gmail.com</a></small>
+            </div>
+            <div class="top-link pe-2">
+                <a href="{{ path('app_login') }}" class="nav-item nav-link" style="color: #FFFFFF">Login</a>
+            </div>
+        </div>
+    </div>
+    <div class="container px-0">
+        <nav class="navbar navbar-light navbar-expand-xl py-3">
+            <img src="img/l1.gif" style="height:50px;width: 50px;"><a href="{{ path('app_index') }}" class="navbar-brand"><h1 class="text-primary display-6">PolyGl<span class="text-secondary">otMate</span></h1></a>
+            <button class="navbar-toggler py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="fa fa-bars text-primary"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav mx-auto">
+                    <a href="" class="nav-item nav-link active">Home</a>
+                    <a href="{{ path('app_about') }}" class="nav-item nav-link">About</a>
+                    <a href="#services-section" class="nav-item nav-link">Services</a>
+                    <a href="#programs" class="nav-item nav-link">Programs</a>
+                    <a href="#events" class="nav-item nav-link">Events</a>
+                    <a href="#Testimonials" class="nav-item nav-link">Testimonialsts</a>
+
+                </div>
+                <a href="" class="nav-item nav-link">Contact</a>
+            </div>
+            <div class="d-flex me-4">
+                <div id="phone-tada" class="d-flex align-items-center justify-content-center">
+                    <a href="" class="position-relative wow tada" data-wow-delay=".9s" >
+                        <i class="fa fa-phone-alt text-primary fa-2x me-4"></i>
+                        <div class="position-absolute" style="top: -7px; left: 20px;">
+                            <span><i class="fa fa-comment-dots text-secondary"></i></span>
+                        </div>
+                    </a>
+                </div>
+                <div class="d-flex flex-column pe-3 border-end border-primary">
+                    <span class="text-primary">Have any questions?</span>
+                    <a href="#"><span class="text-secondary">Free: + 0123 456 7890</span></a>
+                </div>
+            </div>
+            <button class="btn-search btn btn-primary btn-md-square rounded-circle" data-bs-toggle="modal" data-bs-target="#searchModal"><i class="fas fa-search text-white"></i></button>
+    </div>
+    </nav>
+</div>
+</div>
+<!-- Navbar End -->
+
+<!-- Flash messages -->
+<div class="container mt-3">
+    {% for type, color in {'success':'success','error':'danger'} %}
+        {% for message in app.flashes(type) %}
+            <div class="alert alert-{{ color }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+</div>
+
+<!-- Register Form -->
+<div class="login-container py-5">
+    <div class="login-card mx-auto shadow p-4" style="max-width: 400px;">
+        <div class="login-header text-center mb-4">
+            <h2>Create Account</h2>
+            <p>Sign up to your account</p>
+        </div>
+
+        <form class="login-form" method="post" novalidate>
+            <div class="form-group mb-3">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required autocomplete="email" class="form-control">
+                <small class="text-danger d-none" id="email-error"></small>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required class="form-control">
+                <small class="text-danger d-none" id="username-error"></small>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required class="form-control">
+                <small class="text-danger d-none" id="password-error"></small>
+            </div>
+
+            <div class="form-group mb-3">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" required class="form-control">
+                <small class="text-danger d-none" id="confirm-password-error"></small>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+
+            <div class="text-center mt-3">
+                <p>Already have an account? <a href="{{ path('app_login') }}">Sign in</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+<!-- JS Scripts -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    $(document).ready(function() {
+        const emailField = $('#email');
+        const usernameField = $('#username');
+        const passwordField = $('#password');
+        const confirmPasswordField = $('#confirm_password');
+        const submitBtn = $('button[type="submit"]');
+
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function validatePassword(password) {
+            const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W]).{8,}$/;
+            return regex.test(password);
+        }
+
+        function checkForm() {
+            let valid = true;
+
+            // Email
+            const email = emailField.val().trim();
+            if(!email) {
+                $('#email-error').text('Email is required').removeClass('d-none');
+                valid = false;
+            } else if(!validateEmail(email)) {
+                $('#email-error').text('Invalid email format').removeClass('d-none');
+                valid = false;
+            } else {
+                $('#email-error').addClass('d-none');
+            }
+
+            // Username
+            const username = usernameField.val().trim();
+            if(!username) {
+                $('#username-error').text('Username is required').removeClass('d-none');
+                valid = false;
+            } else {
+                $('#username-error').addClass('d-none');
+            }
+
+            // Password
+            const password = passwordField.val();
+            if(!validatePassword(password)) {
+                $('#password-error').text('Password must be 8+ chars, include upper, lower, digit, special').removeClass('d-none');
+                valid = false;
+            } else {
+                $('#password-error').addClass('d-none');
+            }
+
+            // Confirm password
+            const confirm = confirmPasswordField.val();
+            if(password !== confirm) {
+                $('#confirm-password-error').text('Passwords do not match').removeClass('d-none');
+                valid = false;
+            } else {
+                $('#confirm-password-error').addClass('d-none');
+            }
+
+            submitBtn.prop('disabled', !valid);
+            return valid;
+        }
+
+        emailField.on('blur keyup', function() {
+            const email = $(this).val().trim();
+            if(validateEmail(email)) {
+                $.get('{{ path("app_check_email") }}', {email: email}, function(data) {
+                    if(data.exists){
+                        $('#email-error').text('Email already used').removeClass('d-none');
+                        submitBtn.prop('disabled', true);
+                    } else {
+                        checkForm();
+                    }
+                });
+            } else {
+                checkForm();
+            }
+        });
+
+        usernameField.on('blur keyup', function() {
+            const username = $(this).val().trim();
+            if(username) {
+                $.get('{{ path("app_check_username") }}', {username: username}, function(data) {
+                    if(data.exists){
+                        $('#username-error').text('Username already used').removeClass('d-none');
+                        submitBtn.prop('disabled', true);
+                    } else {
+                        checkForm();
+                    }
+                });
+            } else {
+                checkForm();
+            }
+        });
+
+        passwordField.on('keyup', checkForm);
+        confirmPasswordField.on('keyup', checkForm);
+
+        $('.login-form').on('submit', function(e){
+            if(!checkForm()) e.preventDefault();
+        });
+    });
+</script>
+</body>
+</html>

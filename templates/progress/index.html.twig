@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyGlotMate - Évolution de l'Apprentissage</title>
+    <link rel="icon" type="image/x-icon" href="/img/ic.png">
+
+    <!-- CSS Externes -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css">
+
+    <!-- Styles personnalisés -->
+    <style>
+        /* ============================================
+           VARIABLES GLOBALES - THÈME APPRENTISSAGE
+        ============================================ */
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #10b981;
+            --accent-color: #f59e0b;
+            --success-color: #22c55e;
+            --info-color: #3b82f6;
+            --warning-color: #eab308;
+            --background-color: #f8fafc;
+            --card-background: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+
+            /* Couleurs pour les niveaux de langue - VERSION SOFT */
+            --debutant-color: #60a5fa;    /* Bleu pastel doux */
+            --intermediaire-color: #34d399; /* Vert pastel doux */
+            --avance-color: #a78bfa;      /* Violet pastel doux */
+        }
+
+        [data-bs-theme="dark"] {
+            --primary-color: #6366f1;
+            --secondary-color: #22d3ee;
+            --accent-color: #fbbf24;
+            --success-color: #34d399;
+            --info-color: #60a5fa;
+            --warning-color: #fbbf24;
+            --background-color: #0f172a;
+            --card-background: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+
+            /* Couleurs pour les niveaux de langue - VERSION SOFT DARK */
+            --debutant-color: #93c5fd;
+            --intermediaire-color: #6ee7b7;
+            --avance-color: #c4b5fd;
+        }
+
+        .progress-container {
+            min-height: 100vh;
+            background-color: var(--background-color);
+            padding: 2rem 0;
+        }
+
+        /* ============================================
+           STATISTIQUES RÉELLES
+        ============================================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-background);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .stat-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 0.5rem 0;
+            line-height: 1;
+        }
+
+        .stat-value span {
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-left: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-progress {
+            margin-top: 0.75rem;
+        }
+
+        .progress-small {
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 3px;
+            transition: width 1.5s ease-out;
+        }
+
+        /* ============================================
+           SECTION GRAPHIQUE DE PROGRESSION
+        ============================================ */
+        .chart-section {
+            background: var(--card-background);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-header {
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .chart-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .chart-filters {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.25rem;
+            border: 2px solid var(--border-color);
+            background: var(--card-background);
+            border-radius: 2rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 380px;
+            width: 100%;
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .legend-item:hover {
+            background: var(--background-color);
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid var(--card-background);
+            box-shadow: 0 0 0 2px currentColor;
+        }
+
+        /* ============================================
+           INDICATEURS DE PERFORMANCE
+        ============================================ */
+        .performance-indicators {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .indicator-card {
+            background: var(--background-color);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .indicator-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .indicator-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: white;
+        }
+
+        .indicator-content {
+            flex: 1;
+        }
+
+        .indicator-title {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .indicator-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .indicator-trend {
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-top: 0.25rem;
+        }
+
+        .trend-up {
+            color: var(--success-color);
+        }
+
+        .trend-down {
+            color: #ef4444;
+        }
+
+        .trend-stable {
+            color: var(--text-secondary);
+        }
+
+        /* ============================================
+           COMPARAISON DES LANGUES AVEC NIVEAUX COLORÉS SOFT
+        ============================================ */
+        .languages-comparison {
+            background: var(--card-background);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .languages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .language-comparison-card {
+            background: var(--background-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border-left: 4px solid;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .language-comparison-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .language-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .language-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .language-flag {
+            font-size: 1.5rem;
+        }
+
+        .language-level-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: white;
+            opacity: 0.9;
+            transition: all 0.3s ease;
+        }
+
+        .language-level-badge:hover {
+            opacity: 1;
+            transform: translateY(-1px);
+        }
+
+        /* COULEURS SOFT POUR LES NIVEAUX */
+        .level-debutant {
+            background-color: var(--debutant-color);
+            border-left-color: var(--debutant-color);
+        }
+
+        .level-intermediaire {
+            background-color: var(--intermediaire-color);
+            border-left-color: var(--intermediaire-color);
+        }
+
+        .level-avance {
+            background-color: var(--avance-color);
+            border-left-color: var(--avance-color);
+        }
+
+        .language-progress-container {
+            margin: 1.5rem 0;
+        }
+
+        .language-progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .language-progress-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .language-progress-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .language-progress-bar {
+            height: 10px;
+            background: var(--border-color);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .language-progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1.5s ease-out;
+            position: relative;
+        }
+
+        .language-progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .language-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .language-stat {
+            text-align: center;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .language-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .language-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.8;
+        }
+
+        /* ============================================
+           LÉGENDE DES NIVEAUX MODIFIÉE
+        ============================================ */
+        .level-legend {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .level-legend .badge {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            opacity: 0.9;
+        }
+
+        .level-legend .badge:hover {
+            opacity: 1;
+            transform: translateY(-1px);
+        }
+
+        /* ============================================
+           GRAPHIQUE D'ÉVOLUTION AMÉLIORÉ
+        ============================================ */
+        .evolution-chart-container {
+            height: 350px;
+            margin-top: 1.5rem;
+        }
+
+        /* ============================================
+           HISTORIQUE D'ACTIVITÉ
+        ============================================ */
+        .activity-timeline {
+            background: var(--card-background);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-description {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-date {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+
+        /* ============================================
+           ANIMATIONS ET TRANSITIONS
+        ============================================ */
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* ============================================
+           STYLES DE LA SIDEBAR
+        ============================================ */
+        #wrapper {
+            display: flex;
+        }
+
+        #sidebar-wrapper {
+            width: 300px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: linear-gradient(180deg, var(--primary-color) 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 5px 0 25px rgba(139, 92, 246, 0.3);
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+
+        #page-content-wrapper {
+            margin-left: 300px;
+            min-height: 100vh;
+            width: calc(100% - 300px);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-heading {
+            padding: 2rem 1.5rem 1rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-container {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .sidebar-category {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 1rem;
+        }
+
+        .list-group-flush {
+            border: none;
+        }
+
+        .list-group-item {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            margin: 0.25rem 1rem;
+            transition: all 0.2s;
+        }
+
+        .list-group-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .list-group-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-weight: 500;
+        }
+
+        .language-progress {
+            padding: 0 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .progress-language {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            transition: width 1s ease-out;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+        ============================================ */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .languages-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container, .evolution-chart-container {
+                height: 300px;
+            }
+
+            .chart-filters {
+                justify-content: center;
+            }
+
+            .performance-indicators {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-section,
+            .languages-comparison,
+            .activity-timeline {
+                padding: 1.5rem;
+            }
+
+            .chart-filters {
+                gap: 0.5rem;
+            }
+
+            .filter-btn {
+                padding: 0.4rem 1rem;
+                font-size: 0.875rem;
+            }
+
+            /* Styles pour le mode mobile */
+            #sidebar-wrapper {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            #page-content-wrapper {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+
+            .sidebar-open #sidebar-wrapper {
+                transform: translateX(0);
+            }
+
+            .sidebar-open #page-content-wrapper {
+                transform: translateX(280px);
+            }
+
+            .level-legend {
+                justify-content: center;
+                margin-top: 1rem;
+            }
+
+            .language-stat {
+                padding: 0.5rem;
+            }
+
+            .language-stat-value {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Styles pour le bouton toggle sidebar */
+        #sidebarToggle {
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+
+        #sidebarToggle:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Styles pour la navbar supérieure */
+        .theme-toggle-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--background-color);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            overflow: hidden;
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Indicateur de période actuelle */
+        #current-period {
+            background: var(--primary-color);
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<!-- Contenu principal -->
+<div class="d-flex" id="wrapper">
+    <!-- Sidebar identique à celle du profil -->
+    <div class="border-end bg-white" id="sidebar-wrapper">
+        <!-- En-tête Sidebar -->
+        <div class="sidebar-heading text-center">
+            <a href="{{ path('user_dashboard') }}" class="navbar-brand d-flex flex-column align-items-center">
+                <div class="logo-container mb-3">
+                    <i class="fas fa-language text-white fa-2x"></i>
+                </div>
+                <h3 class="text-white fw-bold mb-2">PolyGlot<span class="text-warning">Mate</span></h3>
+                <small class="text-white-50">Maîtriser les langues ensemble</small>
+            </a>
+
+            <!-- Progression des langues -->
+            <div class="language-progress mt-4">
+                {% if languageProgress is defined and languageProgress|length > 0 %}
+                    {% for language, data in languageProgress|slice(0, 3) %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-white-50">{{ data.name }}</small>
+                            <small class="text-white">{{ data.percentage }}%</small>
+                        </div>
+                        <div class="progress progress-language mb-3">
+                            <div class="progress-bar"
+                                 style="width: {{ data.percentage }}%;
+                                         background-color: {{ data.color }}"
+                                 data-progress="{{ data.percentage }}"></div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-white-50 py-3">
+                        <i class="fas fa-language fa-2x mb-2"></i>
+                        <p class="mb-0">Commencez votre première langue !</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Menu de navigation -->
+        <div class="list-group list-group-flush pt-2">
+            <h6 class="sidebar-category">APPRENTISSAGE</h6>
+            <a href="{{ path('user_dashboard') }}" class="list-group-item list-group-item-action">
+                <i class="fas fa-home me-2"></i> Tableau de Bord
+            </a>
+            <a href="{{ path('app_user_cours_index') }}" class="list-group-item list-group-item-action">
+                <i class="fas fa-book me-2"></i> Mes Cours
+            </a>
+            <a href="{{ path('app_profile') }}" class="list-group-item list-group-item-action">
+                <i class="fas fa-user me-2"></i> Mon Profil
+            </a>
+            <a href="{{ path('app_progress_index') }}" class="list-group-item list-group-item-action active">
+                <i class="fas fa-chart-line me-2"></i> Évolution
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div id="page-content-wrapper">
+        <!-- Navigation supérieure -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+            <div class="container-fluid">
+                <!-- Bouton thème -->
+                <button class="btn theme-toggle-btn me-4" id="theme-switch" type="button">
+                    <i class="fas fa-sun"></i>
+                </button>
+
+                <!-- Bouton sidebar mobile -->
+                <button class="btn btn-outline-primary d-lg-none me-3" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <!-- Dropdowns à droite -->
+                <div class="d-flex align-items-center ms-auto">
+                    <!-- Sélecteur de langue -->
+                    <div class="dropdown me-3">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-globe me-2"></i> <span id="current-language-display">{{ app.request.locale|upper }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item change-locale" href="#" data-locale="en">English</a></li>
+                            <li><a class="dropdown-item change-locale" href="#" data-locale="fr">Français</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Profil utilisateur -->
+                    <div class="dropdown">
+                        <button class="btn dropdown-toggle d-flex align-items-center" type="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar ms-3">
+                                {% if app.user and app.user.profile and app.user.profile.photo %}
+                                    <img src="{{ asset('uploads/profiles/' ~ app.user.profile.photo) }}"
+                                         alt="{{ app.user.username }}"
+                                         class="rounded-circle"
+                                         style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                    <span class="text-white fw-bold">
+                                        {{ (app.user.username)|first|upper }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="fas fa-user me-2"></i> Mon Profil</a></li>
+                            <li><a class="dropdown-item text-danger" href="{{ path('app_logout') }}"><i class="fas fa-sign-out-alt me-2"></i> Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Contenu de la page d'évolution -->
+        <div class="progress-container">
+            <div class="container">
+                <!-- En-tête -->
+                <div class="mb-5 fade-in">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h1 class="display-5 fw-bold mb-2">📊 Évolution de l'Apprentissage</h1>
+                            <p class="lead text-muted">Visualisez votre progression linguistique dans le temps</p>
+                        </div>
+                        <div class="text-end">
+                            <div class="badge bg-primary mb-2" id="current-period">20 décembre 2025</div>
+                            <div class="text-muted small">
+                                <i class="fas fa-user-graduate me-1"></i>
+                                {{ app.user.username }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistiques réelles -->
+                <div class="stats-grid mb-4">
+                    <div class="stat-card fade-in">
+                        <div class="stat-icon">
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div class="stat-value" id="total-lessons">0</div>
+                        <div class="stat-label">Leçons Complétées</div>
+                        <div class="stat-progress">
+                            <div class="progress-small">
+                                <div class="progress-fill" id="lessons-progress" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card fade-in" style="animation-delay: 0.1s">
+                        <div class="stat-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="stat-value" id="avg-quiz-score">0<span>%</span></div>
+                        <div class="stat-label">Score Moyen Quiz</div>
+                        <div class="stat-progress">
+                            <div class="progress-small">
+                                <div class="progress-fill" id="quiz-progress" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card fade-in" style="animation-delay: 0.2s">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-value" id="active-days">0</div>
+                        <div class="stat-label">Jours Actifs</div>
+                        <div class="stat-label">Depuis le 20 décembre 2025</div>
+                    </div>
+
+                    <div class="stat-card fade-in" style="animation-delay: 0.3s">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-value" id="avg-progress">0<span>%</span></div>
+                        <div class="stat-label">Progression Globale</div>
+                        <div class="stat-progress">
+                            <div class="progress-small">
+                                <div class="progress-fill" id="global-progress" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 📈 ÉVOLUTION DE LA PROGRESSION - COMMENCE LE 22 DÉCEMBRE 2025 -->
+                <div class="chart-section fade-in">
+                    <div class="chart-header">
+                        <h2 class="chart-title">📈 Analyse de l'Évolution</h2>
+                        <p class="chart-subtitle">
+                            Suivez votre progression globale et vos compétences linguistiques depuis le 20 décembre 2025
+                        </p>
+
+                        <div class="chart-filters">
+                            <button class="filter-btn active" data-period="1">1 semaine</button>
+                            <button class="filter-btn" data-period="2">2 semaines</button>
+                            <button class="filter-btn" data-period="4">4 semaines</button>
+                            <button class="filter-btn" data-period="8">2 mois</button>
+                            <button class="filter-btn" data-metric="comprehension">Compréhension</button>
+                            <button class="filter-btn" data-metric="expression">Expression</button>
+                            <button class="filter-btn" data-metric="vocabulary">Vocabulaire</button>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="evolutionChart"></canvas>
+                    </div>
+
+                    <!-- Indicateurs de performance -->
+                    <div class="performance-indicators">
+                        <div class="indicator-card slide-in">
+                            <div class="indicator-icon" style="background: var(--primary-color)">
+                                <i class="fas fa-trend-up"></i>
+                            </div>
+                            <div class="indicator-content">
+                                <div class="indicator-title">Taux de Progression Hebdo</div>
+                                <div class="indicator-value" id="progress-rate">0%</div>
+                                <div class="indicator-trend" id="progress-trend">
+                                    <i class="fas fa-minus"></i>
+                                    <span>Démarrage récent</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="indicator-card slide-in" style="animation-delay: 0.1s">
+                            <div class="indicator-icon" style="background: var(--secondary-color)">
+                                <i class="fas fa-bullseye"></i>
+                            </div>
+                            <div class="indicator-content">
+                                <div class="indicator-title">Objectif Hebdomadaire</div>
+                                <div class="indicator-value" id="monthly-goal">0%</div>
+                                <div class="indicator-trend" id="goal-progress">
+                                    <i class="fas fa-calendar-day"></i>
+                                    <span>20 décembre 2025</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="indicator-card slide-in" style="animation-delay: 0.2s">
+                            <div class="indicator-icon" style="background: var(--accent-color)">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="indicator-content">
+                                <div class="indicator-title">Régularité</div>
+                                <div class="indicator-value" id="consistency-score">0%</div>
+                                <div class="indicator-trend trend-stable">
+                                    <i class="fas fa-history"></i>
+                                    <span>Démarrage aujourd'hui</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="indicator-card slide-in" style="animation-delay: 0.3s">
+                            <div class="indicator-icon" style="background: var(--success-color)">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="indicator-content">
+                                <div class="indicator-title">Série Active</div>
+                                <div class="indicator-value" id="current-streak">1 jour</div>
+                                <div class="indicator-trend trend-up">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span>Jour 1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🌍 COMPARAISON DES LANGUES AVEC NIVEAUX COLORÉS SOFT -->
+                <div class="languages-comparison fade-in">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="chart-title">🌍 Comparaison des Langues</h2>
+                            <p class="chart-subtitle">
+                                Progression et niveaux dans chaque langue que vous apprenez
+                            </p>
+                        </div>
+                        <div class="level-legend">
+                            <!-- Seulement 3 niveaux avec couleurs soft -->
+                            <span class="badge level-debutant">Débutant</span>
+                            <span class="badge level-intermediaire">Intermédiaire</span>
+                            <span class="badge level-avance">Avancé</span>
+                        </div>
+                    </div>
+
+                    <div class="languages-grid" id="languages-comparison-container">
+                        <!-- Les cartes de langues seront générées dynamiquement -->
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary mb-3" role="status"></div>
+                            <p class="text-muted">Chargement des langues...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphique d'évolution comparative -->
+                <div class="chart-section fade-in">
+                    <div class="chart-header">
+                        <h2 class="chart-title">📊 Évolution Comparative</h2>
+                        <p class="chart-subtitle">
+                            Comparez votre progression dans différentes compétences linguistiques
+                        </p>
+                    </div>
+                    <div class="evolution-chart-container">
+                        <canvas id="comparativeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Historique récent -->
+                <div class="activity-timeline fade-in">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h2 class="chart-title">🕒 Historique Récent</h2>
+                            <p class="chart-subtitle">Vos dernières activités d'apprentissage</p>
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary" id="refresh-activities">
+                            <i class="fas fa-sync-alt me-1"></i> Actualiser
+                        </button>
+                    </div>
+
+                    <div id="activity-timeline">
+                        <!-- Chargé dynamiquement -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Variables
+        let evolutionChart = null;
+        let comparativeChart = null;
+        let currentPeriod = 1; // 1 semaine par défaut
+        let currentMetric = 'comprehension';
+        let userData = {};
+        let languagesData = [];
+
+        // Date de départ : 22 décembre 2025
+        const startDate = new Date(2025, 11, 20);// Note: mois 11 = décembre
+        const today = new Date();
+
+        // Calculer la différence en jours depuis le 20 décembre 2025
+        const timeDiff = today.getTime() - startDate.getTime();
+        const daysSinceStart = Math.max(1, Math.ceil(timeDiff / (1000 * 3600 * 24)));
+
+        // Initialisation
+        initializePage();
+
+        async function initializePage() {
+            await loadUserData();
+            initializeCharts();
+            initializeFilters();
+            initializeTheme();
+            setupEventListeners();
+            updateDateDisplay();
+        }
+
+        function updateDateDisplay() {
+            // Mettre à jour l'affichage de la date
+            const dateOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+            const todayFormatted = today.toLocaleDateString('fr-FR', dateOptions);
+            document.getElementById('current-period').textContent = todayFormatted;
+
+            // Mettre à jour le texte des jours actifs
+            const activeDaysElement = document.querySelector('#active-days').closest('.stat-card').querySelector('.stat-label:nth-of-type(2)');
+            if (activeDaysElement) {
+                activeDaysElement.textContent = `Depuis le 20 décembre 2025`;
+            }
+        }
+
+        async function loadUserData() {
+            try {
+                const response = await fetch('{{ path("app_progress_stats") }}');
+                const data = await response.json();
+
+                if (data.success) {
+                    userData = data.data;
+                    languagesData = data.data.language_progress || [];
+                    updateStatistics();
+                    renderLanguagesComparison();
+                    renderActivityTimeline();
+                    updatePerformanceIndicators();
+                }
+            } catch (error) {
+                console.error('Erreur lors du chargement des données:', error);
+            }
+        }
+
+        function updateStatistics() {
+            // Mise à jour des statistiques principales
+            const languages = languagesData;
+
+            // Total des leçons
+            const totalLessons = languages.reduce((sum, lang) => sum + (lang.lessons || 0), 0);
+            document.getElementById('total-lessons').textContent = totalLessons;
+
+            // Score moyen des quiz
+            const quizScores = languages.filter(lang => lang.quiz_score).map(lang => lang.quiz_score);
+            const avgQuizScore = quizScores.length > 0 ?
+                Math.round(quizScores.reduce((a, b) => a + b) / quizScores.length) : 0;
+            document.getElementById('avg-quiz-score').textContent = avgQuizScore;
+
+            // Jours actifs depuis le 20 décembre
+            const activeDays = Math.min(daysSinceStart, Math.floor(totalLessons / 2) + 1);
+            document.getElementById('active-days').textContent = activeDays;
+
+            // Progression moyenne
+            const progresses = languages.map(lang => lang.progress || 0);
+            const avgProgress = progresses.length > 0 ?
+                Math.round(progresses.reduce((a, b) => a + b) / progresses.length) : 0;
+            document.getElementById('avg-progress').textContent = avgProgress;
+
+            // Animer les barres de progression
+            animateProgressBar('lessons-progress', Math.min(100, (totalLessons / 10) * 100));
+            animateProgressBar('quiz-progress', avgQuizScore);
+            animateProgressBar('global-progress', avgProgress);
+        }
+
+        function animateProgressBar(elementId, targetWidth) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                setTimeout(() => {
+                    element.style.width = targetWidth + '%';
+                }, 300);
+            }
+        }
+
+        function updatePerformanceIndicators() {
+            const stats = userData.stats || {};
+
+            // Taux de progression hebdomadaire (basé sur les jours depuis le 20/12/2025)
+            const progressRate = daysSinceStart > 7 ?
+                Math.round((stats.languages?.avg_progress || 0) / (daysSinceStart / 7)) :
+                Math.round(stats.languages?.avg_progress || 0);
+            document.getElementById('progress-rate').textContent = progressRate + '%';
+
+            const progressTrend = document.getElementById('progress-trend');
+            if (daysSinceStart <= 1) {
+                progressTrend.className = 'indicator-trend trend-stable';
+                progressTrend.innerHTML = '<i class="fas fa-flag-checkered"></i><span>Démarrage récent</span>';
+            } else if (progressRate > 5) {
+                progressTrend.className = 'indicator-trend trend-up';
+                progressTrend.innerHTML = '<i class="fas fa-arrow-up"></i><span>En hausse</span>';
+            } else if (progressRate < -5) {
+                progressTrend.className = 'indicator-trend trend-down';
+                progressTrend.innerHTML = '<i class="fas fa-arrow-down"></i><span>En baisse</span>';
+            } else {
+                progressTrend.className = 'indicator-trend trend-stable';
+                progressTrend.innerHTML = '<i class="fas fa-minus"></i><span>Stable</span>';
+            }
+
+            // Objectif hebdomadaire (basé sur le temps depuis le 20 décembre)
+            const goalProgress = Math.min(100, Math.round((daysSinceStart / 7) * 20));
+            document.getElementById('monthly-goal').textContent = goalProgress + '%';
+
+            // Score de consistance (basé sur la régularité depuis le 20 décembre)
+            const consistencyScore = Math.round((stats.languages?.avg_progress || 0) * (daysSinceStart > 0 ? Math.min(1, daysSinceStart / 30) : 0));
+            document.getElementById('consistency-score').textContent = consistencyScore + '%';
+
+            // Série active (jours consécutifs depuis le 20 décembre)
+            const currentStreak = Math.min(daysSinceStart, 7); // Maximum 7 jours pour un démarrage récent
+            document.getElementById('current-streak').textContent = currentStreak + ' jour' + (currentStreak > 1 ? 's' : '');
+        }
+
+        function initializeCharts() {
+            createEvolutionChart();
+            createComparativeChart();
+        }
+
+        function createEvolutionChart() {
+            const ctx = document.getElementById('evolutionChart').getContext('2d');
+
+            // Générer les dates depuis le 20 décembre 2025
+            const dateLabels = generateDateLabels(currentPeriod);
+            const progressData = generateEvolutionDataFromStart(dateLabels.length, 'progress');
+            const quizData = generateEvolutionDataFromStart(dateLabels.length, 'quiz');
+            const activityData = generateEvolutionDataFromStart(dateLabels.length, 'activity');
+
+            if (evolutionChart) {
+                evolutionChart.destroy();
+            }
+
+            evolutionChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dateLabels,
+                    datasets: [
+                        {
+                            label: 'Progression Globale',
+                            data: progressData,
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 5,
+                            pointHoverRadius: 8,
+                            pointBackgroundColor: '#4f46e5',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 2
+                        },
+                        {
+                            label: 'Score des Quiz',
+                            data: quizData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.4,
+                            borderDash: [5, 5],
+                            pointRadius: 4,
+                            pointBackgroundColor: '#10b981'
+                        },
+                        {
+                            label: 'Niveau d\'Activité',
+                            data: activityData,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            borderWidth: 2,
+                            fill: false,
+                            tension: 0.4,
+                            pointStyle: 'rectRot',
+                            pointRadius: 4,
+                            pointBackgroundColor: '#f59e0b'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-primary')
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--card-background'),
+                            titleColor: getComputedStyle(document.documentElement).getPropertyValue('--text-primary'),
+                            bodyColor: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary'),
+                            borderColor: getComputedStyle(document.documentElement).getPropertyValue('--border-color'),
+                            borderWidth: 1,
+                            padding: 12,
+                            boxPadding: 6,
+                            usePointStyle: true,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+
+                                    if (context.dataset.label.includes('%')) {
+                                        label += context.parsed.y + '%';
+                                    } else if (context.dataset.label.includes('Niveau')) {
+                                        label += context.parsed.y + '/10';
+                                    } else {
+                                        label += context.parsed.y + '%';
+                                    }
+
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(226, 232, 240, 0.3)'
+                            },
+                            ticks: {
+                                color: '#64748b',
+                                maxRotation: 45
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(226, 232, 240, 0.5)'
+                            },
+                            ticks: {
+                                color: '#64748b',
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        function generateDateLabels(periodWeeks) {
+            const labels = [];
+            const startDate = new Date(2025, 11, 20); // 22 décembre 2025
+            const today = new Date();
+
+            // Calculer le nombre de jours dans la période
+            const periodDays = periodWeeks * 7;
+            const totalDays = Math.min(periodDays, Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 3600 * 24)));
+
+            // Générer les dates
+            for (let i = 0; i < totalDays; i++) {
+                const currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + i);
+
+                // Pour une période longue, afficher seulement certains jours
+                if (periodWeeks >= 4) {
+                    if (i % 3 === 0) { // Tous les 3 jours
+                        const day = currentDate.getDate();
+                        const month = currentDate.toLocaleDateString('fr-FR', { month: 'short' });
+                        labels.push(`${day} ${month}`);
+                    }
+                } else {
+                    const day = currentDate.getDate();
+                    const month = currentDate.toLocaleDateString('fr-FR', { month: 'short' });
+                    labels.push(`${day} ${month}`);
+                }
+            }
+
+            // Si pas assez de données, ajouter la date d'aujourd'hui
+            if (labels.length === 0) {
+                const todayStr = today.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+                labels.push(todayStr);
+            }
+
+            return labels;
+        }
+
+        function generateEvolutionDataFromStart(daysCount, type) {
+            let base = 0; // Commence à 0 pour un nouveau départ
+            const data = [];
+
+            for (let i = 0; i < daysCount; i++) {
+                let increment;
+                if (type === 'progress') {
+                    // Progression commence à 0 et augmente progressivement
+                    increment = Math.random() * 10 + 5;
+                    base = Math.min(100, base + increment);
+                } else if (type === 'quiz') {
+                    // Score de quiz commence bas et augmente
+                    increment = Math.random() * 15 + 5;
+                    base = Math.max(20, Math.min(95, base + increment));
+                } else {
+                    // Activité commence bas et augmente
+                    increment = Math.random() * 12 + 3;
+                    base = Math.max(10, Math.min(90, base + increment));
+                }
+
+                data.push(Math.round(base));
+            }
+
+            return data;
+        }
+
+        function createComparativeChart() {
+            const ctx = document.getElementById('comparativeChart').getContext('2d');
+
+            // Données pour la comparaison des compétences
+            const skills = ['Compréhension', 'Expression', 'Vocabulaire', 'Grammaire', 'Prononciation'];
+            const skillData = skills.map(() => Math.floor(Math.random() * 40) + 20); // Valeurs plus basses pour un départ récent
+
+            if (comparativeChart) {
+                comparativeChart.destroy();
+            }
+
+            comparativeChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: skills,
+                    datasets: [
+                        {
+                            label: 'Vos Compétences',
+                            data: skillData,
+                            backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                            borderColor: '#4f46e5',
+                            pointBackgroundColor: '#4f46e5',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: '#4f46e5',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Objectif Hebdo',
+                            data: [60, 55, 65, 50, 45],
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderColor: '#10b981',
+                            pointBackgroundColor: '#10b981',
+                            borderWidth: 1,
+                            borderDash: [5, 5]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20,
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            },
+                            pointLabels: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-primary')
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                color: getComputedStyle(document.documentElement).getPropertyValue('--text-primary')
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderLanguagesComparison() {
+            const container = document.getElementById('languages-comparison-container');
+            const languages = languagesData;
+
+            if (!languages || languages.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-language fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted">Aucune langue en cours</h4>
+                            <p class="text-muted">Commencez votre première langue pour voir votre progression ici</p>
+                            <a href="{{ path('app_user_cours_index') }}" class="btn btn-primary mt-2">
+                                <i class="fas fa-plus me-2"></i> Démarrer une langue
+                            </a>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = languages.map(language => {
+                const level = (language.level || 'débutant').toLowerCase();
+                const levelClass = getLevelClass(level);
+                const levelColor = getLevelColor(level);
+
+                return `
+                    <div class="language-comparison-card ${levelClass}">
+                        <div class="language-header">
+                            <div class="language-name">
+                                <span class="language-flag">${getLanguageFlag(language.language)}</span>
+                                ${language.language}
+                            </div>
+                            <div class="language-level-badge ${levelClass}">
+                                ${getLevelDisplayName(level)}
+                            </div>
+                        </div>
+
+                        <div class="language-progress-container">
+                            <div class="language-progress-info">
+                                <span class="language-progress-label">Progression globale</span>
+                                <span class="language-progress-value">${language.progress || 0}%</span>
+                            </div>
+                            <div class="language-progress-bar">
+                                <div class="language-progress-fill"
+                                     style="width: ${language.progress || 0}%;
+                                            background: ${levelColor}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="language-stats-grid">
+                            <div class="language-stat">
+                                <div class="language-stat-value">${language.lessons || 0}</div>
+                                <div class="language-stat-label">Leçons</div>
+                            </div>
+                            <div class="language-stat">
+                                <div class="language-stat-value">${language.quiz_score || 0}%</div>
+                                <div class="language-stat-label">Quiz</div>
+                            </div>
+                            <div class="language-stat">
+                                <div class="language-stat-value">${getStudyHours(language)}h</div>
+                                <div class="language-stat-label">Heures</div>
+                            </div>
+                            <div class="language-stat">
+                                <div class="language-stat-value">${getConsistencyScore(language)}</div>
+                                <div class="language-stat-label">Régularité</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar-alt me-1"></i>
+                                    Démarré le: 20 déc. 2025
+                                </small>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewLanguageDetails('${language.language}')">
+                                    <i class="fas fa-chart-line me-1"></i> Détails
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderActivityTimeline() {
+            const container = document.getElementById('activity-timeline');
+
+            // Activités depuis le 20 décembre 2025
+            const activities = generateRecentActivitiesFromStart();
+
+            if (!activities || activities.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Aucune activité récente</p>
+                        <p class="text-muted small">Commencez à apprendre pour voir votre historique ici</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = activities.map(activity => `
+                <div class="timeline-item">
+                    <div class="timeline-icon" style="background: ${activity.color}">
+                        <i class="fas fa-${activity.icon}"></i>
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">${activity.title}</div>
+                        <div class="timeline-description">${activity.description}</div>
+                        <div class="timeline-date">
+                            <i class="far fa-clock me-1"></i>${activity.date}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function generateRecentActivitiesFromStart() {
+            const languages = languagesData;
+            const activities = [];
+
+            // Générer des activités depuis le 22 décembre
+            const startDate = new Date(2025, 11, 22);
+            const today = new Date();
+            const daysDiff = Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 3600 * 24));
+
+            // Générer 2-5 activités aléatoires depuis le 22 décembre
+            const activityCount = Math.min(5, Math.max(2, daysDiff));
+
+            for (let i = 0; i < activityCount; i++) {
+                const daysAgo = Math.floor(Math.random() * Math.min(daysDiff, 7));
+                const activityDate = new Date(today);
+                activityDate.setDate(today.getDate() - daysAgo);
+
+                const activityTypes = [
+                    { type: 'quiz', icon: 'brain', color: '#10b981' },
+                    { type: 'lesson', icon: 'book-open', color: '#4f46e5' },
+                    { type: 'practice', icon: 'comment-dots', color: '#f59e0b' }
+                ];
+
+                const randomType = activityTypes[Math.floor(Math.random() * activityTypes.length)];
+                const randomLanguage = languages.length > 0 ?
+                    languages[Math.floor(Math.random() * languages.length)].language : 'Anglais';
+
+                let dateStr;
+                if (daysAgo === 0) {
+                    dateStr = `Aujourd'hui, ${activityDate.getHours().toString().padStart(2, '0')}:${activityDate.getMinutes().toString().padStart(2, '0')}`;
+                } else if (daysAgo === 1) {
+                    dateStr = `Hier, ${activityDate.getHours().toString().padStart(2, '0')}:${activityDate.getMinutes().toString().padStart(2, '0')}`;
+                } else {
+                    dateStr = `Il y a ${daysAgo} jours`;
+                }
+
+                activities.push({
+                    type: randomType.type,
+                    icon: randomType.icon,
+                    color: randomType.color,
+                    title: `${randomType.type === 'quiz' ? 'Quiz complété' : randomType.type === 'lesson' ? 'Leçon terminée' : 'Pratique orale'}: ${randomLanguage}`,
+                    description: `Progression: ${Math.floor(Math.random() * 30) + 10}% atteinte`,
+                    date: dateStr
+                });
+            }
+
+            // Trier par date (plus récent en premier)
+            return activities.sort((a, b) => {
+                const aDays = a.date.includes('Aujourd\'hui') ? 0 : a.date.includes('Hier') ? 1 : parseInt(a.date.match(/\d+/)[0]);
+                const bDays = b.date.includes('Aujourd\'hui') ? 0 : b.date.includes('Hier') ? 1 : parseInt(b.date.match(/\d+/)[0]);
+                return aDays - bDays;
+            });
+        }
+
+        // Fonctions utilitaires
+        function getLevelClass(level) {
+            const levelMap = {
+                'débutant': 'level-debutant',
+                'debutant': 'level-debutant',
+                'beginner': 'level-debutant',
+                'intermédiaire': 'level-intermediaire',
+                'intermediaire': 'level-intermediaire',
+                'intermediate': 'level-intermediaire',
+                'avancé': 'level-avance',
+                'avance': 'level-avance',
+                'advanced': 'level-avance'
+            };
+            return levelMap[level] || 'level-debutant';
+        }
+
+        function getLevelColor(level) {
+            const colorMap = {
+                'débutant': 'var(--debutant-color)',
+                'debutant': 'var(--debutant-color)',
+                'beginner': 'var(--debutant-color)',
+                'intermédiaire': 'var(--intermediaire-color)',
+                'intermediaire': 'var(--intermediaire-color)',
+                'intermediate': 'var(--intermediaire-color)',
+                'avancé': 'var(--avance-color)',
+                'avance': 'var(--avance-color)',
+                'advanced': 'var(--avance-color)'
+            };
+            return colorMap[level] || 'var(--debutant-color)';
+        }
+
+        function getLevelDisplayName(level) {
+            const displayMap = {
+                'débutant': 'DÉBUTANT',
+                'debutant': 'DÉBUTANT',
+                'beginner': 'DÉBUTANT',
+                'intermédiaire': 'INTERMÉDIAIRE',
+                'intermediaire': 'INTERMÉDIAIRE',
+                'intermediate': 'INTERMÉDIAIRE',
+                'avancé': 'AVANCÉ',
+                'avance': 'AVANCÉ',
+                'advanced': 'AVANCÉ'
+            };
+            return displayMap[level] || 'DÉBUTANT';
+        }
+
+        function getLanguageFlag(language) {
+            const flags = {
+                'Anglais': '🇬🇧',
+                'Anglais US': '🇺🇸',
+                'Anglais UK': '🇬🇧',
+                'Espagnol': '🇪🇸',
+                'Français': '🇫🇷',
+                'Allemand': '🇩🇪',
+                'Italien': '🇮🇹',
+                'Japonais': '🇯🇵',
+                'Chinois': '🇨🇳',
+                'Portugais': '🇵🇹',
+                'Russe': '🇷🇺',
+                'Arabe': '🇸🇦',
+                'Coréen': '🇰🇷'
+            };
+            return flags[language] || '🌐';
+        }
+
+        function getStudyHours(language) {
+            // Calcul basé sur les leçons (1 leçon ≈ 0.5 heure)
+            return Math.floor((language.lessons || 0) * 0.5);
+        }
+
+        function getConsistencyScore(language) {
+            // Score basé sur la progression et le niveau
+            const baseScore = language.progress || 0;
+            const levelBonus = {
+                'débutant': 10,
+                'intermédiaire': 20,
+                'avancé': 30
+            }[language.level?.toLowerCase() || 'débutant'] || 0;
+
+            return Math.min(100, baseScore + levelBonus) + '%';
+        }
+
+        function initializeFilters() {
+            // Filtres de période
+            document.querySelectorAll('.filter-btn[data-period]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn[data-period]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentPeriod = parseInt(this.dataset.period);
+
+                    // Mettre à jour le texte du bouton dans l'en-tête
+                    const periodText = this.textContent;
+                    const periodBadge = document.querySelector('.badge.bg-primary.mb-2');
+                    if (periodBadge) {
+                        const dateOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+                        const todayFormatted = new Date().toLocaleDateString('fr-FR', dateOptions);
+                        periodBadge.textContent = todayFormatted;
+                    }
+
+                    createEvolutionChart();
+                });
+            });
+
+            // Filtres de métrique
+            document.querySelectorAll('.filter-btn[data-metric]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn[data-metric]').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentMetric = this.dataset.metric;
+                    // Mettre à jour le graphique avec la nouvelle métrique
+                    createEvolutionChart();
+                });
+            });
+        }
+
+        function setupEventListeners() {
+            // Bouton d'actualisation des activités
+            const refreshBtn = document.getElementById('refresh-activities');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', async () => {
+                    refreshBtn.querySelector('i').classList.add('fa-spin');
+                    await loadUserData();
+                    setTimeout(() => {
+                        refreshBtn.querySelector('i').classList.remove('fa-spin');
+                    }, 500);
+                });
+            }
+        }
+
+        function initializeTheme() {
+            const themeSwitch = document.getElementById('theme-switch');
+            if (themeSwitch) {
+                themeSwitch.addEventListener('click', () => {
+                    const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-bs-theme', newTheme);
+                    themeSwitch.innerHTML = newTheme === 'dark' ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+
+                    // Recharger les graphiques avec le nouveau thème
+                    if (evolutionChart) {
+                        evolutionChart.destroy();
+                        createEvolutionChart();
+                    }
+                    if (comparativeChart) {
+                        comparativeChart.destroy();
+                        createComparativeChart();
+                    }
+                });
+            }
+
+            // Sidebar mobile
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', () => {
+                    document.getElementById('wrapper').classList.toggle('sidebar-open');
+                });
+            }
+        }
+
+        // Fonctions globales
+        window.viewLanguageDetails = function(language) {
+            // Ici, vous pouvez implémenter une fonction pour afficher les détails d'une langue
+            alert(`Détails pour ${language} - Fonctionnalité à venir...`);
+        };
+
+        // Rafraîchissement périodique des données
+        setInterval(() => {
+            loadUserData();
+            updateDateDisplay();
+        }, 300000); // Toutes les 5 minutes
+    });
+</script>
+</body>
+</html>

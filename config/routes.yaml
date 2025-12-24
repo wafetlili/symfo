@@ -1,0 +1,31 @@
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+# config/routes.yaml
+
+app_quiz_save_ajax:
+  path: /cours/{language}/{niveau}/quiz/save-ajax
+  controller: App\Controller\CoursController::saveQuizAjax
+  methods: POST
+
+app_quiz_results:
+  path: /cours/{language}/{niveau}/quiz/results
+  controller: App\Controller\CoursController::getQuizResultsPage
+  methods: GET
+
+app_quiz_retry:
+  path: /cours/{language}/{niveau}/quiz/retry
+  controller: App\Controller\CoursController::retryQuiz
+  methods: POST
+
+app_quiz_progress:
+  path: /cours/{language}/{niveau}/quiz/progress
+  controller: App\Controller\CoursController::getQuizProgress
+  methods: GET
+
+app_quiz_check:
+  path: /cours/{language}/{niveau}/quiz/check
+  controller: App\Controller\CoursController::checkQuizAccess
+  methods: GET

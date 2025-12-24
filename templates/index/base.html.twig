@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Welcome to PolyGlotMate{% endblock %}</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Styles -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            color: #333;
+        }
+        a {
+            color: #ff69b4;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        a:hover {
+            color: #d64a93;
+        }
+    </style>
+
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<!-- Header -->
+<header class="bg-white shadow-md">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+        <a href="{{ path('app_index') }}" class="text-2xl font-extrabold text-pink-600 hover:text-pink-700">
+            PolyGlotMate
+        </a>
+        <div class="space-x-4">
+            <a href="{{ path('app_detailed_feedback') }}" class="text-gray-700 hover:text-pink-600 font-medium">
+                Give Feedback
+            </a>
+            <a href="{{ path('app_stats') }}" class="text-gray-700 hover:text-pink-600 font-medium">
+                Statistics
+            </a>
+            <a href="{{ path('app_login') }}" class="text-gray-700 hover:text-pink-600 font-medium">
+                Login
+            </a>
+        </div>
+    </nav>
+</header>
+
+<!-- Main Content -->
+<main class="min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        <!-- Flash Messages -->
+        {% for type, messages in {'success': 'green', 'error': 'red'} %}
+            {% for message in app.flashes(type) %}
+                <div class="bg-{{ messages }}-100 border-l-4 border-{{ messages }}-500 text-{{ messages }}-700 p-4 mb-4 rounded-lg shadow-md" role="alert">
+                    <p class="font-bold">{{ type|capitalize }}</p>
+                    <p>{{ message }}</p>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="bg-gray-800 text-white p-6 mt-10">
+    <div class="max-w-7xl mx-auto text-center text-sm">
+        &copy; {{ "now"|date("Y") }} PolyGlotMate. All rights reserved.
+    </div>
+</footer>
+
+{% block javascripts %}{% endblock %}
+</body>
+</html>

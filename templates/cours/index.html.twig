@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token('authenticate') }}">
+    <title>PolyGlotMate - Cours</title>
+    <link rel="icon" type="image/x-icon" href="/img/ic.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/CourIndex.css') }}">
+    <script src="{{ asset('js/language.js') }}" defer></script>
+
+</head>
+<body>
+<!-- Notification de traduction -->
+<div id="translationNotification" class="translation-notification" style="display: none;">
+    <div class="notification-content">
+        <div class="notification-header">
+            <span id="detectedLanguage"></span>
+            <button id="closeTranslationBtn" class="close-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="notification-body">
+            <p id="originalText"></p>
+            <div class="notification-actions">
+                <button id="translateBtn" class="btn btn-primary btn-sm">
+                    <i class="fas fa-language me-1"></i> <span data-i18n="notification.translate">Traduire</span>
+                </button>
+                <button id="dismissTranslationBtn" class="btn btn-outline-secondary btn-sm">
+                    <span data-i18n="notification.dismiss">Ignorer</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenu principal -->
+<div class="d-flex" id="wrapper">
+    <!-- Sidebar -->
+    <div class="border-end bg-white" id="sidebar-wrapper">
+        <!-- En-tête Sidebar -->
+        <div class="sidebar-heading text-center">
+            <a href="#" class="navbar-brand d-flex flex-column align-items-center">
+                <div class="logo-container mb-3">
+                    <i class="fas fa-language text-white fa-2x"></i>
+                </div>
+                <h3 class="text-white fw-bold mb-2" data-i18n="app.name">PolyGlot<span class="text-warning">Mate</span></h3>
+                <small class="text-white-50" data-i18n="app.tagline">Maîtriser les langues ensemble</small>
+            </a>
+
+            <!-- Progression des langues -->
+            <div class="language-progress mt-4">
+                {% if languageProgress is defined and languageProgress|length > 0 %}
+                    {% for language, data in languageProgress|slice(0, 3) %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-white-50">{{ data.name }}</small>
+                            <small class="text-white">{{ data.percentage }}%</small>
+                        </div>
+                        <div class="progress progress-language mb-3">
+                            <div class="progress-bar"
+                                 style="width: {{ data.percentage }}%;
+                                         background-color: {{ data.color }}"
+                                 data-progress="{{ data.percentage }}"></div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-white-50 py-3">
+                        <i class="fas fa-language fa-2x mb-2"></i>
+                        <p class="mb-0">Commencez votre première langue !</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Menu de navigation -->
+        <div class="list-group list-group-flush pt-2">
+            <h6 class="sidebar-category" data-i18n="menu.learning">APPRENTISSAGE</h6>
+            <a href="{{ path('user_dashboard') }}" class="list-group-item list-group-item-action ">
+                <i class="fas fa-home me-2"></i> <span data-i18n="menu.dashboard">Tableau de Bord</span>
+            </a>
+            <a href="{{ path('app_user_cours_index') }}" class="list-group-item list-group-item-action active">
+                <i class="fas fa-book me-2"></i> <span data-i18n="menu.my_courses">Mes Cours</span>
+            </a>
+            <a href="{{ path('app_profile') }}" class="list-group-item list-group-item-action">
+                <i class="fas fa-user me-2"></i> <span data-i18n="menu.profile">Mon Profil</span>
+            </a>
+            <a href="{{ path('app_progress_index') }}" class="list-group-item list-group-item-action ">
+                <i class="fas fa-chart-line me-2"></i> <span data-i18n="menu.progression">Progression</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div id="page-content-wrapper">
+        <!-- Navigation supérieure -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+            <div class="container-fluid">
+                <button class="btn theme-toggle-btn me-4" id="theme-switch" type="button">
+                    <i class="fas fa-sun"></i>
+                </button>
+
+                <!-- Menu mobile -->
+                <button class="btn btn-outline-primary d-lg-none me-3" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="d-flex align-items-center ms-auto">
+                    <!-- Sélecteur de langue -->
+                    <div class="dropdown me-3">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" id="languageDropdown">
+                            <i class="fas fa-globe me-2"></i> <span id="current-language-display">{{ app.request.locale|upper }}</span>
+                        </button>
+                        <ul class="dropdown-menu" id="languageMenu">
+                            <li><a class="dropdown-item change-locale" href="#" data-locale="en"><span class="flag-icon flag-us"></span> English</a></li>
+                            <li><a class="dropdown-item change-locale" href="#" data-locale="fr"><span class="flag-icon flag-fr"></span> Français</a></li>
+                            <li><a class="dropdown-item change-locale" href="#" data-locale="es"><span class="flag-icon flag-es"></span> Español</a></li>
+                            <li><a class="dropdown-item change-locale" href="#" data-locale="de"><span class="flag-icon flag-de"></span> Deutsch</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Notifications -->
+                    <!-- Notifications - Nouveau dropdown -->
+                    <div class="dropdown me-3">
+                        <button class="btn btn-icon position-relative" type="button" id="notificationBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bell"></i>
+                            {% if unread_notifications_count > 0 %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge">
+                {{ unread_notifications_count }}
+            </span>
+                            {% endif %}
+                        </button>
+
+                        <!-- Dropdown des notifications -->
+                        <div class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="notificationBtn">
+                            <div class="notification-header p-3 border-bottom">
+                                <h6 class="mb-0 fw-bold" data-i18n="notifications.title">Notifications</h6>
+                                <small class="text-muted" data-i18n="notifications.subtitle">Vos dernières activités</small>
+                            </div>
+
+                            <div class="notification-list" id="notificationList" style="max-height: 400px; overflow-y: auto;">
+                                <!-- Les notifications seront chargées ici -->
+                                {% if notifications is defined and notifications|length > 0 %}
+                                    {% for notification in notifications %}
+                                        <div class="notification-item p-3 border-bottom" data-notification-id="{{ notification.id }}">
+                                            <div class="d-flex">
+                                                <div class="notification-icon me-3">
+                                                    {% if notification.type == 'new_course' %}
+                                                        <i class="fas fa-book text-primary"></i>
+                                                    {% elseif notification.type == 'quiz_completed' %}
+                                                        <i class="fas fa-check-circle text-success"></i>
+                                                    {% elseif notification.type == 'achievement' %}
+                                                        <i class="fas fa-trophy text-warning"></i>
+                                                    {% elseif notification.type == 'message' %}
+                                                        <i class="fas fa-comment text-info"></i>
+                                                    {% else %}
+                                                        <i class="fas fa-bell text-secondary"></i>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="flex-grow-1">
+                                                    <h6 class="mb-1">{{ notification.title }}</h6>
+                                                    <p class="mb-1 small text-muted">{{ notification.message }}</p>
+                                                    <small class="text-muted">{{ notification.createdAt|date('d/m/Y H:i') }}</small>
+                                                </div>
+                                                {% if not notification.isRead %}
+                                                    <div class="notification-unread-indicator">
+                                                        <span class="badge bg-primary rounded-circle" style="width: 8px; height: 8px;"></span>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-bell-slash fa-2x text-muted mb-3"></i>
+                                        <p class="text-muted mb-0" data-i18n="notifications.empty">Aucune notification</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="notification-footer p-3 border-top">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ path('notifications_index') }}" class="btn btn-sm btn-outline-primary" data-i18n="notifications.see_all">
+                                        Voir tout
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="markAllAsRead()" data-i18n="notifications.mark_all_read">
+                                        Tout marquer comme lu
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profil utilisateur -->
+                    <!-- Profil utilisateur -->
+                    <div class="dropdown">
+                        <button class="btn dropdown-toggle d-flex align-items-center" type="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar ms-3">
+                                {% if app.user and app.user.profile and app.user.profile.photo %}
+                                    <img src="{{ asset('uploads/profiles/' ~ app.user.profile.photo) }}"
+                                         alt="{{ app.user.username }}"
+                                         class="rounded-circle"
+                                         style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                    <span class="text-white fw-bold">
+            {% if app.user %}
+                {{ (app.user.username)|first|upper }}
+            {% else %}
+                U
+            {% endif %}
+        </span>
+                                {% endif %}
+                            </div>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li class="dropdown-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar ms-3">
+                                        {% if app.user and app.user.profile and app.user.profile.photo %}
+                                            <img src="{{ asset('uploads/profiles/' ~ app.user.profile.photo) }}"
+                                                 alt="{{ app.user.username }}"
+                                                 class="rounded-circle"
+                                                 style="width: 40px; height: 40px; object-fit: cover;">
+                                        {% else %}
+                                            <span class="text-white fw-bold">
+            {% if app.user %}
+                {{ (app.user.username)|first|upper }}
+            {% else %}
+                U
+            {% endif %}
+        </span>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <strong>
+                                            {% if app.user %}
+                                                {% if app.user.profile and app.user.profile.prenom %}
+                                                    {{ app.user.profile.prenom }} {{ app.user.profile.nom }}
+                                                {% else %}
+                                                    {{ app.user.username }}
+                                                {% endif %}
+                                            {% else %}
+                                                Utilisateur
+                                            {% endif %}
+                                        </strong>
+                                        <br>
+                                        <small class="text-muted">
+                                            {% if app.user %}
+                                                {{ app.user.email }}
+                                            {% else %}
+                                                Non connecté
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="fas fa-user me-2"></i> <span data-i18n="menu.profile">Mon Profil</span></a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> <span data-i18n="menu.settings">Paramètres</span></a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ path('app_logout') }}"><i class="fas fa-sign-out-alt me-2"></i> <span data-i18n="menu.logout">Déconnexion</span></a></li>
+                        </ul>
+                    </div></div>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <div class="row mb-4">
+                <div class="col">
+                    <h1 class="fw-bold mb-2" data-i18n="courses.title">Cours Disponibles <span class="text-primary">📚</span></h1>
+                    <p class="text-muted" data-i18n="courses.subtitle">Choisissez une langue pour commencer votre apprentissage</p>
+                </div>
+                <div class="col-auto">
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-language" id="refreshBtn">
+                            <i class="fas fa-sync-alt me-2"></i> <span data-i18n="courses.refresh">Actualiser</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% for language, courses in coursesByLanguage %}
+                    <div class="col-xl-6 col-lg-4 col-md-6">
+                        <div class="language-card h-100">
+                            <div class="text-center">
+                                <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center mb-3"
+                                     style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+                                    <i class="{{ courses[0].iconeMatiere }} text-white fa-2x"></i>
+                                </div>
+                                <h4 class="fw-bold mb-2">{{ language }}</h4>
+                                <p class="text-muted small mb-3" data-i18n="courses.available">cours disponibles</p>
+
+                                <div class="d-flex justify-content-center gap-2 mb-3">
+                                    {# Obtenir les niveaux uniques #}
+                                    {% set uniqueLevels = [] %}
+                                    {% for course in courses %}
+                                        {% if course.niveau not in uniqueLevels %}
+                                            {% set uniqueLevels = uniqueLevels|merge([course.niveau]) %}
+                                        {% endif %}
+                                    {% endfor %}
+
+                                    {# Afficher chaque niveau unique #}
+                                    {% for level in uniqueLevels %}
+                                        {% set badgeClass = 'niveau-debutant' %}
+                                        {% if level == 'intermédiaire' %}
+                                            {% set badgeClass = 'niveau-intermediaire' %}
+                                        {% elseif level == 'avancé' %}
+                                            {% set badgeClass = 'niveau-avance' %}
+                                        {% endif %}
+
+                                        {# Déterminer le texte d'affichage #}
+                                        {% set levelDisplay = level %}
+                                        {% if level == 'débutant' %}
+                                            {% set levelDisplay = 'Débutant' %}
+                                        {% elseif level == 'intermédiaire' %}
+                                            {% set levelDisplay = 'Intermédiaire' %}
+                                        {% elseif level == 'avancé' %}
+                                            {% set levelDisplay = 'Avancé' %}
+                                        {% endif %}
+
+                                        <span class="badge {{ badgeClass }}" data-i18n="level.{{ level|lower }}">
+            {{ levelDisplay }}
+        </span>
+                                    {% endfor %}
+                                </div>
+
+                                <a href="{{ path('app_user_cours_language', {'language': language}) }}"
+                                   class="btn btn-language w-100">
+                                    <i class="fas fa-play me-2"></i> <span data-i18n="courses.start">Commencer</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="col-12">
+                        <div class="language-card text-center py-5 empty-state">
+                            <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                            <h4 class="text-muted" data-i18n="courses.empty.title">Aucun cours disponible pour le moment</h4>
+                            <p class="text-muted" data-i18n="courses.empty.message">Revenez plus tard pour découvrir nos nouveaux cours.</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Statistiques d'apprentissage -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="language-card">
+                        <h5 class="fw-bold mb-4" data-i18n="stats.title">Votre Progression Globale</h5>
+                        <div class="row g-4">
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h4 class="fw-bold text-primary">{{ coursesByLanguage|length }}</h4>
+                                            <small class="text-muted" data-i18n="stats.available_languages">Langues disponibles</small>
+                                        </div>
+                                        <i class="fas fa-globe text-primary fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h4 class="fw-bold text-success">3</h4>
+                                            <small class="text-muted" data-i18n="stats.levels_per_language">Niveaux par langue</small>
+                                        </div>
+                                        <i class="fas fa-layer-group text-success fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h4 class="fw-bold text-warning">12h</h4>
+                                            <small class="text-muted" data-i18n="stats.total_content">Contenu total</small>
+                                        </div>
+                                        <i class="fas fa-clock text-warning fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stat-card">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h4 class="fw-bold text-info">50+</h4>
+                                            <small class="text-muted" data-i18n="stats.exercises">Exercices</small>
+                                        </div>
+                                        <i class="fas fa-puzzle-piece text-info fa-2x"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BOUTON ENTRETIEN -->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Données de traduction en ligne -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Variables globales
+        let currentLocale = '{{ app.request.locale|default("fr") }}';
+        let translations = window.translations;
+
+        // Fonction de traduction
+        function translatePage(locale) {
+            // Mettre à jour la langue courante
+            currentLocale = locale;
+
+            // Mettre à jour l'affichage de la langue
+            document.getElementById('current-language-display').textContent = locale.toUpperCase();
+
+            // Mettre à jour l'attribut lang du HTML
+            document.documentElement.lang = locale;
+
+            // Traduire tous les éléments avec data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[locale] && translations[locale][key]) {
+                    element.innerHTML = translations[locale][key];
+                }
+            });
+
+            // Stocker la préférence dans localStorage
+            localStorage.setItem('preferredLocale', locale);
+
+            // Envoyer au serveur (AJAX)
+            saveLocaleToServer(locale);
+        }
+
+        // Fonction pour sauvegarder la locale sur le serveur
+        function saveLocaleToServer(locale) {
+            fetch('/api/change-locale', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ locale: locale })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        console.log('Locale saved to server:', locale);
+                    }
+                })
+                .catch(error => console.error('Error saving locale:', error));
+        }
+
+        // Gestionnaire de changement de langue
+        document.querySelectorAll('.change-locale').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const locale = this.getAttribute('data-locale');
+
+                // Afficher la notification de traduction
+                showTranslationNotification(locale);
+            });
+        });
+
+        // Afficher la notification de traduction (comme Google Translate)
+        function showTranslationNotification(targetLocale) {
+            const notification = document.getElementById('translationNotification');
+            const detectedLanguage = document.getElementById('detectedLanguage');
+            const originalText = document.getElementById('originalText');
+            const translateBtn = document.getElementById('translateBtn');
+            const closeBtn = document.getElementById('closeTranslationBtn');
+            const dismissBtn = document.getElementById('dismissTranslationBtn');
+
+            // Mettre à jour le texte de la notification
+            const languageNames = {
+                'en': 'English',
+                'fr': 'Français',
+                'es': 'Español',
+                'de': 'Deutsch'
+            };
+
+            detectedLanguage.textContent = `${translations[currentLocale]['notification.translated']} ${languageNames[targetLocale]}`;
+            originalText.textContent = `${translations[currentLocale]['notification.original']}: ${languageNames[currentLocale]}`;
+
+            // Traduire les boutons
+            translateBtn.innerHTML = `<i class="fas fa-language me-1"></i> ${translations[currentLocale]['notification.translate']}`;
+            dismissBtn.textContent = translations[currentLocale]['notification.dismiss'];
+
+            // Afficher la notification
+            notification.classList.add('show');
+
+            // Bouton de traduction
+            translateBtn.onclick = function() {
+                translatePage(targetLocale);
+                notification.classList.remove('show');
+            };
+
+            // Bouton de fermeture
+            closeBtn.onclick = function() {
+                notification.classList.remove('show');
+            };
+
+            // Bouton ignorer
+            dismissBtn.onclick = function() {
+                notification.classList.remove('show');
+            };
+
+            // Fermer automatiquement après 5 secondes
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+
+        // Charger la langue préférée depuis localStorage
+        const savedLocale = localStorage.getItem('preferredLocale');
+        if (savedLocale && translations[savedLocale]) {
+            translatePage(savedLocale);
+        }
+
+        // Gestion du thème
+        const themeSwitch = document.getElementById('theme-switch');
+        themeSwitch.addEventListener('click', function() {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', newTheme);
+
+            const icon = this.querySelector('i');
+            icon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+
+            localStorage.setItem('preferredTheme', newTheme);
+        });
+
+        // Charger le thème préféré
+        const savedTheme = localStorage.getItem('preferredTheme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            const icon = themeSwitch.querySelector('i');
+            icon.className = savedTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+
+        // Gestion du menu mobile
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarWrapper = document.getElementById('sidebar-wrapper');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        if (sidebarToggle && sidebarWrapper && sidebarOverlay) {
+            sidebarToggle.addEventListener('click', function() {
+                sidebarWrapper.classList.toggle('show');
+                sidebarOverlay.classList.toggle('show');
+            });
+
+            sidebarOverlay.addEventListener('click', function() {
+                sidebarWrapper.classList.remove('show');
+                sidebarOverlay.classList.remove('show');
+            });
+
+            // Fermer le menu au clic sur un lien
+            const sidebarLinks = document.querySelectorAll('#sidebar-wrapper .list-group-item');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth < 768) {
+                        sidebarWrapper.classList.remove('show');
+                        sidebarOverlay.classList.remove('show');
+                    }
+                });
+            });
+        }
+
+        // Animation au scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate__animated', 'animate__fadeInUp');
+                }
+            });
+        }, observerOptions);
+
+        // Observer les cartes de statistiques
+        document.querySelectorAll('.stat-card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Gestion des tooltips Bootstrap
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Bouton d'actualisation
+        const refreshBtn = document.getElementById('refreshBtn');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', function() {
+                const originalContent = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> ' + translations[currentLocale]['courses.refresh'];
+                this.classList.add('loading');
+
+                // Simuler un chargement
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            });
+        }
+
+        // Animation de chargement pour les autres boutons
+        document.querySelectorAll('.btn-language, .btn-interview').forEach(button => {
+            if (!button.hasAttribute('href') || button.getAttribute('href') === '#') {
+                button.addEventListener('click', function(e) {
+                    const originalContent = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> ' + translations[currentLocale]['courses.start'];
+                    this.classList.add('loading');
+
+                    setTimeout(() => {
+                        this.innerHTML = originalContent;
+                        this.classList.remove('loading');
+                    }, 1000);
+                });
+            }
+        });
+
+        // Gestion responsive
+        function handleResize() {
+            if (window.innerWidth >= 768) {
+                sidebarWrapper.classList.remove('show');
+                sidebarOverlay.classList.remove('show');
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+        handleResize(); // Appel initial
+
+        // Fonction pour détecter la langue automatiquement (simulation)
+        function detectUserLanguage() {
+            const userLang = navigator.language || navigator.userLanguage;
+            const shortLang = userLang.split('-')[0];
+
+            // Si la langue détectée n'est pas la même que la langue actuelle
+            if (shortLang !== currentLocale && ['en', 'fr', 'es', 'de'].includes(shortLang)) {
+                // Attendre 2 secondes puis afficher la notification
+                setTimeout(() => {
+                    showTranslationNotification(shortLang);
+                }, 2000);
+            }
+        }
+
+        // Détecter la langue de l'utilisateur
+        detectUserLanguage();
+    });
+    // ============================================
+    // AMÉLIORATION DES DROPDOWNS
+    // ============================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Amélioration des dropdowns
+        const dropdowns = document.querySelectorAll('.dropdown');
+
+        dropdowns.forEach(dropdown => {
+            const toggle = dropdown.querySelector('.dropdown-toggle');
+            const menu = dropdown.querySelector('.dropdown-menu');
+
+            if (toggle && menu) {
+                // Fermer les autres dropdowns quand on ouvre un nouveau
+                toggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+
+                    // Fermer tous les autres dropdowns
+                    document.querySelectorAll('.dropdown-menu.show').forEach(otherMenu => {
+                        if (otherMenu !== menu) {
+                            otherMenu.classList.remove('show');
+                        }
+                    });
+
+                    // Basculer l'état du dropdown actuel
+                    const isOpen = menu.classList.contains('show');
+                    if (!isOpen) {
+                        menu.classList.add('show');
+
+                        // Positionner le menu
+                        positionDropdown(menu, dropdown);
+                    }
+                });
+            }
+        });
+
+        // Fermer les dropdowns en cliquant ailleurs
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                    menu.classList.remove('show');
+                });
+            }
+        });
+
+        // Positionnement personnalisé des dropdowns
+        function positionDropdown(menu, dropdown) {
+            const rect = dropdown.getBoundingClientRect();
+            const viewportWidth = window.innerWidth;
+
+            // Ajuster la position en fonction de l'espace disponible
+            if (rect.right + menu.offsetWidth > viewportWidth) {
+                menu.style.left = 'auto';
+                menu.style.right = '0';
+            } else {
+                menu.style.left = '0';
+                menu.style.right = 'auto';
+            }
+
+            // Ajuster la hauteur maximale pour éviter le dépassement vertical
+            const viewportHeight = window.innerHeight;
+            const maxHeight = viewportHeight - rect.bottom - 20;
+            if (menu.scrollHeight > maxHeight) {
+                menu.style.maxHeight = maxHeight + 'px';
+                menu.style.overflowY = 'auto';
+            }
+        }
+
+        // Animation pour les nouveaux badges de notification
+        const notificationBadge = document.getElementById('notificationBadge');
+        if (notificationBadge && parseInt(notificationBadge.textContent) > 0) {
+            notificationBadge.classList.add('has-new');
+            setTimeout(() => {
+                notificationBadge.classList.remove('has-new');
+            }, 2000);
+        }
+
+        // Gestion de la touche Échap pour fermer les dropdowns
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                    menu.classList.remove('show');
+                });
+            }
+        });
+    });
+</script>
+</body>
+</html>

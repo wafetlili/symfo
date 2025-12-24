@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyGlotMate - Mes Cours</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #8b5cf6;
+            --secondary-color: #ec4899;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --dark-color: #1e1e2d;
+            --light-color: #f8fafc;
+            --sidebar-width: 300px;
+            --header-height: 80px;
+            --transition-speed: 0.4s;
+            --card-shadow: 0 10px 25px rgba(139, 92, 246, 0.1);
+            --hover-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+        }
+
+        [data-bs-theme="dark"] {
+            --dark-color: #f8fafc;
+            --light-color: #1e1e2d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        /* Sidebar */
+        #sidebar-wrapper {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            background: linear-gradient(180deg, var(--primary-color) 0%, #7c3aed 100%);
+            color: white;
+            box-shadow: 5px 0 25px rgba(139, 92, 246, 0.3);
+            overflow-y: auto;
+        }
+
+        .sidebar-heading {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-container {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .language-progress {
+            margin: 1rem 0;
+        }
+
+        .progress-language {
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .sidebar-category {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin: 1.5rem 1rem 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .list-group-item {
+            border: none;
+            border-radius: 15px !important;
+            margin: 0.5rem 1rem;
+            padding: 1rem 1.25rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            background: transparent;
+            border: 1px solid transparent;
+        }
+
+        .list-group-item i {
+            width: 25px;
+            text-align: center;
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        .list-group-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .list-group-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Header */
+        .navbar {
+            height: var(--header-height);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+            padding: 1rem 2rem;
+        }
+
+        [data-bs-theme="dark"] .navbar {
+            background: rgba(30, 30, 45, 0.95);
+        }
+
+        .theme-toggle-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 15px;
+            width: 45px;
+            height: 45px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            transform: rotate(15deg);
+        }
+
+        /* Contenu principal */
+        #page-content-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        /* Styles pour les cours */
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .username-gradient {
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--accent-color), var(--info-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .langue-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid rgba(139, 92, 246, 0.1);
+        }
+
+        [data-bs-theme="dark"] .langue-section {
+            background: #252540;
+        }
+
+        .langue-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .niveau-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .niveau-item {
+            background: rgba(139, 92, 246, 0.05);
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 1px solid rgba(139, 92, 246, 0.1);
+        }
+
+        .niveau-item h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+
+        [data-bs-theme="dark"] .niveau-item h3 {
+            color: var(--light-color);
+        }
+
+        .niveau-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .cours-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .niveau-link {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            background: white;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--dark-color);
+            border: 1px solid rgba(139, 92, 246, 0.1);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        [data-bs-theme="dark"] .niveau-link {
+            background: #2d3748;
+            color: var(--light-color);
+        }
+
+        .niveau-link:hover {
+            transform: translateX(5px);
+            box-shadow: var(--hover-shadow);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .niveau-link.text-muted:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: rgba(139, 92, 246, 0.1);
+            cursor: not-allowed;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #sidebar-wrapper {
+                transform: translateX(-100%);
+            }
+
+            .sidebar-mobile-open #sidebar-wrapper {
+                transform: translateX(0);
+            }
+
+            #page-content-wrapper {
+                margin-left: 0 !important;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .welcome-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Barre de chargement -->
+<div class="loading-bar" id="loadingBar"></div>
+
+<div class="d-flex" id="wrapper">
+    <!-- Sidebar -->
+    <div class="border-end bg-white" id="sidebar-wrapper">
+        <div class="sidebar-heading text-center">
+            <a href="#" class="navbar-brand d-flex flex-column align-items-center">
+                <div class="logo-container mb-3">
+                    <i class="fas fa-language text-white fa-2x"></i>
+                </div>
+                <h3 class="text-white fw-bold mb-2">PolyGlot<span class="text-warning">Mate</span></h3>
+                <small class="text-white-50">Maîtriser les langues ensemble</small>
+            </a>
+
+            <!-- Progression des langues -->
+            <div class="language-progress mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <small class="text-white-50">Anglais</small>
+                    <small class="text-white">75%</small>
+                </div>
+                <div class="progress progress-language">
+                    <div class="progress-bar" style="width: 75%"></div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <small class="text-white-50">Espagnol</small>
+                    <small class="text-white">45%</small>
+                </div>
+                <div class="progress progress-language">
+                    <div class="progress-bar" style="width: 45%"></div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <small class="text-white-50">Allemand</small>
+                    <small class="text-white">30%</small>
+                </div>
+                <div class="progress progress-language">
+                    <div class="progress-bar" style="width: 30%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="list-group list-group-flush pt-2">
+            <h6 class="sidebar-category">APPRENTISSAGE</h6>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-home me-2"></i> Tableau de Bord
+            </a>
+            <a href="/cours" class="list-group-item list-group-item-action active">
+                <i class="fas fa-book me-2"></i> Mes Cours
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-chart-line me-2"></i> Ma Progression
+            </a>
+
+            <h6 class="sidebar-category">PRATIQUE</h6>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-comments me-2"></i> Conversations
+            </a>
+            <a href="/assistant-linguistique" class="list-group-item list-group-item-action">
+                <i class="fas fa-robot me-2"></i> Assistant IA
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-gamepad me-2"></i> Exercices Ludiques
+            </a>
+
+            <h6 class="sidebar-category">ENTRETIENS</h6>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-briefcase me-2"></i> Préparation Entretiens
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-video me-2"></i> Simulations
+            </a>
+
+            <h6 class="sidebar-category">COMMUNAUTÉ</h6>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-users me-2"></i> Partenaires Linguistiques
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-trophy me-2"></i> Classements
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div id="page-content-wrapper">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+            <div class="container-fluid">
+                <button class="btn theme-toggle-btn me-4" id="theme-switch" type="button">
+                    <i class="fas fa-sun"></i>
+                </button>
+
+                <div class="d-flex align-items-center ms-auto">
+                    <!-- Sélecteur de langue -->
+                    <div class="dropdown me-3">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-globe me-2"></i> Français
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-flag-usa me-2"></i> Anglais</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-sun me-2"></i> Espagnol</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-landmark me-2"></i> Allemand</a></li>
+                        </ul>
+                    </div>
+
+                    <button class="btn btn-icon me-2" type="button">
+                        <i class="fas fa-bell"></i>
+                    </button>
+
+                    <div class="dropdown">
+                        <button class="btn dropdown-toggle d-flex align-items-center" type="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar rounded-circle d-flex align-items-center justify-content-center ms-3"
+                                 style="width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+                                <span class="text-white fw-bold">NO</span>
+                            </div>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i> Mon Profil</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-sign-out-alt me-2"></i> Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="welcome-title">
+                        Cours PDF
+                        <span class="username-gradient">Ressources d'apprentissage</span>
+                    </h1>
+                    <small class="welcome-subtitle">Home / Apprentissage / Cours PDF</small>
+                </div>
+            </div>
+
+            <div class="main-container mt-4">
+                {% for matiere, niveaux in coursGrouped %}
+                    <div class="langue-section">
+                        <h2 class="langue-title">
+                            <i class="{{ niveaux|first|first.iconeMatiere }} me-2"></i>
+                            {{ matiere }}
+                        </h2>
+                        <div class="niveau-list">
+                            {% for niveau, cours in niveaux %}
+                                <div class="niveau-item">
+                                    <h3>{{ cours|first.niveauDisplay }}</h3>
+                                    <div class="niveau-links">
+                                        {% for cour in cours %}
+                                            <div class="cours-item">
+                                                {% if cour.fichierPdf %}
+                                                    <a href="{{ asset('uploads/cours/' ~ cour.fichierPdf) }}"
+                                                       target="_blank"
+                                                       class="niveau-link">
+                                                        <i class="fas fa-file-pdf me-2"></i>
+                                                        {{ cour.nomRessource ?? cour.nomMatiere }}
+                                                    </a>
+                                                {% else %}
+                                                    <span class="niveau-link text-muted">
+                                                        <i class="fas fa-file-pdf me-2"></i>
+                                                        {{ cour.nomRessource ?? cour.nomMatiere }}
+                                                        <small class="ms-2">(PDF non disponible)</small>
+                                                    </span>
+                                                {% endif %}
+
+                                                {% if cour.quiz %}
+                                                    <a href="{{ cour.quiz }}"
+                                                       target="_blank"
+                                                       class="niveau-link">
+                                                        <i class="fas fa-question-circle me-2"></i>
+                                                        Quiz {{ cour.niveauDisplay }}
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-book fa-4x text-muted mb-3"></i>
+                        <h3 class="text-muted">Aucun cours disponible</h3>
+                        <p class="text-muted">Commencez par ajouter votre premier cours.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gestion du thème
+        const themeSwitch = document.getElementById('theme-switch');
+        themeSwitch.addEventListener('click', function() {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', newTheme);
+
+            const icon = this.querySelector('i');
+            icon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+        });
+
+        // Animation des liens
+        const niveauLinks = document.querySelectorAll('.niveau-link');
+        niveauLinks.forEach(link => {
+            link.addEventListener('mouseenter', function() {
+                if (!this.classList.contains('text-muted')) {
+                    this.style.transform = 'translateX(8px)';
+                }
+            });
+
+            link.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0)';
+            });
+        });
+
+        // Barre de chargement simulée
+        const loadingBar = document.getElementById('loadingBar');
+        if (loadingBar) {
+            setTimeout(() => {
+                loadingBar.style.width = '100%';
+                setTimeout(() => {
+                    loadingBar.style.opacity = '0';
+                }, 500);
+            }, 100);
+        }
+    });
+</script>
+</body>
+</html>

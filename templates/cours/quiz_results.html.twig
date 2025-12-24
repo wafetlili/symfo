@@ -1,0 +1,405 @@
+{# templates/cours/quiz_results.html.twig #}
+
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultats du Quiz - {{ language|capitalize }} {{ current_level|capitalize }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #8b5cf6;
+            --secondary-color: #ec4899;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        .result-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 0 auto 1.5rem;
+            color: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+        }
+
+        .score-warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+        }
+
+        .score-danger {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .questions-table {
+            margin-top: 2rem;
+        }
+
+        .correct-answer {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .incorrect-answer {
+            color: var(--danger-color);
+            text-decoration: line-through;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+
+        .btn-outline {
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+        }
+
+        .badge-success {
+            background-color: var(--success-color);
+            color: white;
+            padding: 0.35rem 0.65rem;
+            border-radius: 0.25rem;
+        }
+
+        .badge-danger {
+            background-color: var(--danger-color);
+            color: white;
+            padding: 0.35rem 0.65rem;
+            border-radius: 0.25rem;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .result-container {
+                padding: 1rem;
+                margin: 1rem auto;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-action {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container result-container">
+    <div class="result-header">
+        <h1 class="mb-3">
+            <i class="fas fa-poll me-2"></i>
+            Résultats du Quiz
+        </h1>
+        <p class="text-muted">
+            {{ language|capitalize }} - Niveau {{ current_level|capitalize }}
+        </p>
+
+        <div class="score-circle
+                {% if score >= 80 %}score-success
+                {% elseif score >= 60 %}score-warning
+                {% else %}score-danger
+                {% endif %}">
+            {{ score|round }}%
+        </div>
+
+        <h2 class="mb-3">
+            {% if score >= 70 %}
+                <i class="fas fa-trophy text-success me-2"></i>
+                Quiz Réussi !
+            {% else %}
+                <i class="fas fa-times-circle text-danger me-2"></i>
+                Quiz Échoué
+            {% endif %}
+        </h2>
+
+        {% if next_level_unlocked %}
+            <div class="alert alert-success">
+                <i class="fas fa-lock-open me-2"></i>
+                Félicitations ! Vous avez débloqué le niveau : <strong>{{ next_level|capitalize }}</strong>
+            </div>
+        {% endif %}
+
+        {% if points_earned > 0 %}
+            <div class="alert alert-info">
+                <i class="fas fa-star me-2"></i>
+                Vous avez gagné <strong>{{ points_earned }} points</strong> !
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value text-success">{{ correct_answers }}/{{ total_questions }}</div>
+            <div class="stat-label">Réponses correctes</div>
+            <div class="progress mt-2" style="height: 8px;">
+                <div class="progress-bar bg-success"
+                     style="width: {{ (correct_answers / total_questions * 100)|round }}%"></div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-value text-primary">
+                {% set minutes = (time_spent // 60) %}
+                {% set seconds = (time_spent % 60) %}
+                {{ "%02d"|format(minutes) }}:{{ "%02d"|format(seconds) }}
+            </div>
+            <div class="stat-label">Temps passé</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-value">{{ total_points }}</div>
+            <div class="stat-label">Points totaux</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-value">
+                {% if score >= 80 %}
+                    Excellent
+                {% elseif score >= 60 %}
+                    Bon
+                {% else %}
+                    À améliorer
+                {% endif %}
+            </div>
+            <div class="stat-label">Performance</div>
+            <div class="progress mt-2" style="height: 8px;">
+                <div class="progress-bar
+                        {% if score >= 80 %}bg-success
+                        {% elseif score >= 60 %}bg-warning
+                        {% else %}bg-danger
+                        {% endif %}"
+                     style="width: {{ score|round }}%"></div>
+            </div>
+        </div>
+    </div>
+
+    {% if questions is defined and questions|length > 0 %}
+        <div class="questions-table">
+            <h4 class="mb-3">
+                <i class="fas fa-list-alt me-2"></i>
+                Détail des réponses
+            </h4>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                    <tr>
+                        <th width="5%">#</th>
+                        <th width="35%">Question</th>
+                        <th width="20%">Votre réponse</th>
+                        <th width="20%">Réponse correcte</th>
+                        <th width="20%">Statut</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for question in questions %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ question.question }}</td>
+                            <td class="{% if question.isCorrect %}correct-answer{% else %}incorrect-answer{% endif %}">
+                                {{ question.userAnswerText }}
+                            </td>
+                            <td class="correct-answer">
+                                {{ question.correctAnswerText }}
+                            </td>
+                            <td>
+                                {% if question.isCorrect %}
+                                    <span class="badge-success">
+                                                <i class="fas fa-check me-1"></i> Correct
+                                            </span>
+                                {% else %}
+                                    <span class="badge-danger">
+                                                <i class="fas fa-times me-1"></i> Incorrect
+                                            </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="action-buttons">
+        <a href="{{ path('app_user_cours_language', {'language': language}) }}"
+           class="btn-action btn-primary">
+            <i class="fas fa-arrow-left"></i>
+            Retour aux cours
+        </a>
+
+        {% if not quiz_passed %}
+            <form action="{{ path('app_quiz_retry', {'language': language, 'niveau': current_level}) }}"
+                  method="POST" class="d-inline">
+                <input type="hidden" name="_token" value="{{ csrf_token('retry_quiz') }}">
+                <button type="submit" class="btn-action btn-outline">
+                    <i class="fas fa-redo"></i>
+                    Réessayer le quiz
+                </button>
+            </form>
+        {% elseif next_level %}
+            <a href="{{ path('app_user_cours_level', {'language': language, 'niveau': next_level}) }}"
+               class="btn-action btn-primary">
+                <i class="fas fa-arrow-right"></i>
+                Passer au niveau {{ next_level|capitalize }}
+            </a>
+        {% endif %}
+
+        <button onclick="window.print()" class="btn-action btn-outline">
+            <i class="fas fa-print"></i>
+            Imprimer les résultats
+        </button>
+    </div>
+
+    <div class="text-center mt-5 pt-4 border-top">
+        <small class="text-muted">
+            Quiz complété le {{ "now"|date("d/m/Y à H:i") }}
+            {% if quiz_passed %}
+                - Score : {{ score|round }}%
+            {% endif %}
+        </small>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Script pour le bouton d'impression
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animation des statistiques
+        const statValues = document.querySelectorAll('.stat-value');
+        statValues.forEach((value, index) => {
+            value.style.opacity = '0';
+            value.style.transform = 'translateY(20px)';
+
+            setTimeout(() => {
+                value.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                value.style.opacity = '1';
+                value.style.transform = 'translateY(0)';
+            }, index * 200);
+        });
+
+        // Confirmation pour réessayer le quiz
+        const retryForm = document.querySelector('form[action*="retry"]');
+        if (retryForm) {
+            retryForm.addEventListener('submit', function(e) {
+                if (!confirm('Voulez-vous vraiment réessayer ce quiz ? Vos anciens résultats seront remplacés.')) {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        // Ajout d'un effet au score circle
+        const scoreCircle = document.querySelector('.score-circle');
+        if (scoreCircle) {
+            setTimeout(() => {
+                scoreCircle.style.transform = 'scale(1.1)';
+                scoreCircle.style.transition = 'transform 0.3s ease';
+
+                setTimeout(() => {
+                    scoreCircle.style.transform = 'scale(1)';
+                }, 300);
+            }, 500);
+        }
+    });
+</script>
+</body>
+</html>

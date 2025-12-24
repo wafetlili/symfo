@@ -1,0 +1,216 @@
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Polyglot Assistant - Chat</title>
+    <link rel="icon" type="image/x-icon" href="/img/ic.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Montserrat:wght@200;400;600&display=swap" rel="stylesheet" />
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" />
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Libraries -->
+    <link href="{{ asset('lib/animate/animate.min.css') }}" rel="stylesheet" />
+    <link href="{{ asset('lib/lightbox/css/lightbox.min.css') }}" rel="stylesheet" />
+    <link href="{{ asset('lib/owlcarousel/assets/owl.carousel.min.css') }}" rel="stylesheet" />
+
+    <!-- Tailwind → doit être AVANT ton CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Ton CSS personnalisé EN DERNIER -->
+    <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet" />
+    <link href="{{ asset('css/style.css') }}" rel="stylesheet" />
+    <link href="{{ asset('form.css') }}" rel="stylesheet" />
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7f7f7; color: #333; }
+        a { color: #ff69b4; text-decoration: none; transition: color 0.2s; }
+        a:hover { color: #d64a93; }
+
+        .rating input { display: none; }
+        .rating label { cursor: pointer; font-size: 1.5rem; color: #ccc; transition: color 0.2s; }
+        .rating input:checked ~ label,
+        .rating label:hover,
+        .rating label:hover ~ label { color: #ff69b4; }
+    </style>
+</head>
+
+<body>
+<!-- Topbar -->
+<div class="container-fluid border-bottom bg-light wow fadeIn" data-wow-delay="0.1s">
+    <div class="container topbar bg-primary d-none d-lg-block py-2" style="border-radius: 0 40px;">
+        <div class="d-flex justify-content-between">
+            <div class="top-info ps-2">
+                <small class="me-3">
+                    <i class="fas fa-map-marker-alt me-2 text-secondary"></i>
+                    <a href="#" class="text-white">Tunis, Tunisia</a>
+                </small>
+                <small class="me-3">
+                    <i class="fas fa-envelope me-2 text-secondary"></i>
+                    <a href="mailto:PolyGlotMate@gmail.com" class="text-white">PolyGlotMate@gmail.com</a>
+                </small>
+            </div>
+            <div class="top-link pe-2">
+                {% if app.user %}
+                    <!-- Utilisateur connecté -->
+                    <div class="dropdown logout-container">
+                        <button class="btn btn-link dropdown-toggle text-white text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="avatar-sm">
+                                {{ app.user.username|first|upper }}
+                            </div>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li class="dropdown-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar me-2">
+                                        {{ app.user.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0">{{ app.user.username }}</h6>
+                                        <small class="text-white-50">{{ app.user.email }}</small>
+                                    </div>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="">Mon Profil</a></li>
+                            <li><a class="dropdown-item" href="#">Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="{{ path('app_logout') }}">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <!-- Utilisateur non connecté -->
+                    <a href="{{ path('app_login') }}" class="nav-item nav-link" style="color: #FFFFFF">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container px-0">
+        <nav class="navbar navbar-light navbar-expand-xl py-3">
+            <a class="navbar-brand d-flex align-items-center" href="{{ path('app_index') }}">
+                <img src="{{ asset('img/l1.gif') }}" alt="logo" style="height:50px; width:50px; margin-right:8px;">
+                <h1 class="text-primary display-6 mb-0">PolyGl<span class="text-secondary">otMate</span></h1>
+            </a>
+
+            <button class="navbar-toggler py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+                <span class="fa fa-bars text-primary"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarCollapse">
+                <div class="navbar-nav mx-auto">
+                    <a href="#" class="nav-item nav-link active">Home</a>
+                    <a href="{{ path('app_about') }}" class="nav-item nav-link">About</a>
+                    <a href="#services-section" class="nav-item nav-link">Services</a>
+                    <a href="#programs" class="nav-item nav-link">Programs</a>
+                    <a href="#events" class="nav-item nav-link">Events</a>
+                    <a href="{{ path('app_detailed_feedback') }}" class="nav-item nav-link">Testimonials</a>
+                </div>
+                <a href="#" class="nav-item nav-link">Contact</a>
+            </div>
+
+            <div class="d-flex align-items-center ms-3">
+                <div id="phone-tada" class="d-flex align-items-center justify-content-center me-3">
+                    <a href="#" class="position-relative wow tada" data-wow-delay=".9s">
+                        <i class="fa fa-phone-alt text-primary fa-2x me-2"></i>
+                        <div class="position-absolute" style="top: -7px; left: 20px;">
+                            <span><i class="fa fa-comment-dots text-secondary"></i></span>
+                        </div>
+                    </a>
+                </div>
+                <div class="d-flex flex-column pe-3 border-end border-primary">
+                    <span class="text-primary">Have any questions?</span>
+                    <a href="#"><span class="text-secondary">Free: + 0123 456 7890</span></a>
+                </div>
+            </div>
+
+            <button class="btn-search btn btn-primary btn-md-square rounded-circle ms-3" data-bs-toggle="modal" data-bs-target="#searchModal">
+                <i class="fas fa-search text-white"></i>
+            </button>
+        </nav>
+    </div>
+</div>
+<!-- Flash messages -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+    {% for message in app.flashes('success') %}
+        <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4 rounded-lg shadow-md">
+            <p class="font-bold">Success</p>
+            <p>{{ message }}</p>
+        </div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded-lg shadow-md">
+            <p class="font-bold">Error</p>
+            <p>{{ message }}</p>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Feedback Form -->
+<main class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl bg-white shadow-2xl rounded-xl p-8 md:p-12 my-8">
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-4 border-b-2 border-pink-500 pb-2 text-center">Detailed Feedback</h1>
+        <p class="text-gray-600 mb-8 text-center">Help us improve the platform by rating different aspects of your experience.</p>
+
+        <form action="{{ path('app_detailed_feedback_submit') }}" method="POST">
+            {% for section in [
+                {'title':'Content Quality','name':'general_content_rating','id':'content'},
+                {'title':'Pedagogy & Tools','name':'pedagogy_rating','id':'pedagogy'},
+                {'title':'UX & Environment','name':'ux_rating','id':'ux'},
+                {'title':'Interaction & Support','name':'support_rating','id':'support'}
+            ] %}
+                <fieldset class="mb-6 p-4 border rounded">
+                    <legend class="text-lg font-semibold text-pink-600">{{ section.title }}</legend>
+                    <div class="rating flex flex-row-reverse justify-end mt-2">
+                        {% for i in 5..1 %}
+                            <input type="radio" id="{{ section.id }}-{{ i }}" name="{{ section.name }}" value="{{ i }}" required>
+                            <label for="{{ section.id }}-{{ i }}">★</label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endfor %}
+
+            <div class="mb-6">
+                <label for="detailed_message" class="block font-semibold mb-2">Additional Comments (optional)</label>
+                <textarea id="detailed_message" name="detailed_message" rows="4" placeholder="Share your feedback or suggestions"
+                          class="w-full p-3 border border-gray-300 rounded focus:ring-pink-500 focus:border-pink-500 transition"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded-lg shadow-lg transition duration-300">
+                Submit My Feedback
+            </button>
+        </form>
+    </div>
+</main>
+
+<!-- Footer -->
+<div class="container-fluid footer py-5">
+    <div class="container py-5 text-center">
+        <h2 class="fw-bold mb-3"><span class="text-primary">PolyGlot</span><span class="text-secondary">Mate</span></h2>
+        <p class="mb-3">© 2025 PolyGlotMate. All Rights Reserved.</p>
+    </div>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+<script src="{{ asset('lib/wow/wow.min.js') }}"></script>
+<script src="{{ asset('lib/easing/easing.min.js') }}"></script>
+<script src="{{ asset('lib/waypoints/waypoints.min.js') }}"></script>
+<script src="{{ asset('lib/owlcarousel/owl.carousel.min.js') }}"></script>
+<script src="{{ asset('lib/lightbox/js/lightbox.min.js') }}"></script>
+<script src="{{ asset('js/main.js') }}"></script>
+
+</body>
+</html>

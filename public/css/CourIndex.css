@@ -1,0 +1,1008 @@
+/* ============================================
+   VARIABLES GLOBALES
+============================================ */
+:root {
+    --primary-color: #8b5cf6;
+    --secondary-color: #ec4899;
+    --accent-color: #06b6d4;
+    --success-color: #10b981;
+    --warning-color: #f59e0b;
+    --info-color: #3b82f6;
+    --danger-color: #ef4444;
+    --dark-color: #1e1e2d;
+    --light-color: #f8fafc;
+    --sidebar-width: 300px;
+    --header-height: 80px;
+    --transition-speed: 0.4s;
+    --card-shadow: 0 8px 20px rgba(139, 92, 246, 0.1);
+    --hover-shadow: 0 15px 30px rgba(139, 92, 246, 0.15);
+    --border-radius: 12px;
+}
+
+[data-bs-theme="dark"] {
+    --light-color: #1e1e2d;
+    --dark-color: #f8fafc;
+}
+
+/* ============================================
+   RESET ET BASE
+============================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    overflow-x: hidden;
+    min-height: 100vh;
+    transition: background var(--transition-speed);
+}
+
+[data-bs-theme="dark"] body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+}
+
+/* ============================================
+   SIDEBAR - Style identique
+============================================ */
+#sidebar-wrapper {
+    width: var(--sidebar-width);
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    background: linear-gradient(180deg, var(--primary-color) 0%, #7c3aed 100%);
+    color: white;
+    box-shadow: 5px 0 25px rgba(139, 92, 246, 0.3);
+    overflow-y: auto;
+    transition: transform var(--transition-speed);
+}
+
+.sidebar-heading {
+    padding: 1.8rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo-container {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 18px;
+    padding: 15px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    transition: transform 0.3s ease;
+}
+
+.logo-container:hover {
+    transform: scale(1.05);
+}
+
+.language-progress {
+    margin: 1.2rem 0;
+}
+
+.progress-language {
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.2);
+    margin-bottom: 0.4rem;
+    overflow: hidden;
+}
+
+.progress-language .progress-bar {
+    background: rgba(255, 255, 255, 0.8);
+    transition: width 1.5s ease-out;
+}
+
+.sidebar-category {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin: 1.2rem 1rem 0.4rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+}
+
+/* Menu items */
+.list-group-item {
+    border: none;
+    border-radius: 10px !important;
+    margin: 0.4rem 1rem;
+    padding: 0.9rem 1rem;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.9);
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+.list-group-item i {
+    width: 22px;
+    text-align: center;
+    margin-right: 10px;
+    font-size: 1rem;
+}
+
+.list-group-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: translateX(4px);
+}
+
+.list-group-item.active {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(10px);
+}
+
+/* ============================================
+   NAVBAR - Style identique
+============================================ */
+.navbar {
+    height: var(--header-height);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+    padding: 1rem 2rem;
+    transition: all var(--transition-speed);
+}
+
+[data-bs-theme="dark"] .navbar {
+    background: rgba(30, 30, 45, 0.95);
+}
+
+.theme-toggle-btn {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border: none;
+    border-radius: 12px;
+    width: 42px;
+    height: 42px;
+    color: white;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.theme-toggle-btn:hover {
+    transform: rotate(15deg);
+    box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+}
+
+/* Contenu principal */
+#page-content-wrapper {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+    padding: 0;
+    transition: margin-left var(--transition-speed);
+}
+
+.main-content {
+    padding: 1.8rem;
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   STYLES SPÉCIFIQUES AUX COURS
+============================================ */
+
+/* Carte de langue */
+.language-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(139, 92, 246, 0.08);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+[data-bs-theme="dark"] .language-card {
+    background: #252540;
+}
+
+.language-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--hover-shadow);
+}
+
+/* Icône de langue */
+.language-card .rounded-circle {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    transition: transform 0.3s ease;
+}
+
+.language-card:hover .rounded-circle {
+    transform: scale(1.1) rotate(5deg);
+}
+
+/* Badges de niveau */
+.badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.niveau-debutant {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--info-color);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.niveau-intermediaire {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success-color);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.niveau-avance {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning-color);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+/* Bouton langue */
+.btn-language {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 1.5rem;
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-language:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+    color: white;
+}
+
+/* Carte statistique */
+.stat-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 1.2rem;
+    box-shadow: var(--card-shadow);
+    border-left: 4px solid var(--primary-color);
+    transition: all 0.3s ease;
+}
+
+[data-bs-theme="dark"] .stat-card {
+    background: #252540;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--hover-shadow);
+}
+
+.stat-card i {
+    color: inherit;
+    opacity: 0.8;
+}
+
+/* Texte dégradé */
+.gradient-text {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% auto;
+    animation: gradient 3s ease infinite;
+}
+
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* État vide */
+.empty-state {
+    background: rgba(139, 92, 246, 0.03);
+    border: 2px dashed rgba(139, 92, 246, 0.1);
+}
+
+.empty-state i {
+    color: rgba(139, 92, 246, 0.3);
+}
+
+[data-bs-theme="dark"] .empty-state {
+    background: rgba(139, 92, 246, 0.05);
+    border-color: rgba(139, 92, 246, 0.2);
+}
+
+/* ============================================
+   DROPDOWNS - Identiques
+============================================ */
+.dropdown-menu {
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+    border-radius: var(--border-radius);
+    padding: 0;
+    overflow: hidden;
+    animation: dropdownSlideDown 0.3s ease-out;
+    margin-top: 0.5rem !important;
+    min-width: 280px;
+    z-index: 9999;
+}
+
+@keyframes dropdownSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Dropdown Langue */
+#languageMenu {
+    background: white;
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.15);
+}
+
+[data-bs-theme="dark"] #languageMenu {
+    background: #252540;
+    border-color: rgba(139, 92, 246, 0.3);
+}
+
+#languageMenu .dropdown-item {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    border-radius: 6px;
+    margin: 0.1rem 0.5rem;
+    width: calc(100% - 1rem);
+}
+
+#languageMenu .dropdown-item:hover {
+    background: rgba(139, 92, 246, 0.1);
+    transform: translateX(3px);
+}
+
+/* Dropdown Notifications */
+.notification-dropdown {
+    min-width: 380px;
+    max-width: 400px;
+    max-height: 500px;
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    box-shadow: 0 15px 35px rgba(139, 92, 246, 0.15);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+}
+
+[data-bs-theme="dark"] .notification-dropdown {
+    background: #252540;
+    border-color: rgba(139, 92, 246, 0.3);
+}
+
+.notification-header {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+    padding: 1.2rem 1.5rem;
+    border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+}
+
+.notification-list {
+    max-height: 350px;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.notification-item {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid rgba(139, 92, 246, 0.08);
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.notification-item:hover {
+    background: rgba(139, 92, 246, 0.05);
+    transform: translateX(2px);
+}
+
+.notification-item.unread {
+    background: rgba(59, 130, 246, 0.08);
+    border-left: 3px solid var(--info-color);
+}
+
+[data-bs-theme="dark"] .notification-item.unread {
+    background: rgba(59, 130, 246, 0.15);
+}
+
+/* Dropdown Profil utilisateur */
+.dropdown-header {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+}
+
+.dropdown-item {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    border-radius: 6px;
+    margin: 0.1rem 0.5rem;
+    width: calc(100% - 1rem);
+}
+
+.dropdown-item:hover {
+    background: rgba(139, 92, 246, 0.1);
+    transform: translateX(3px);
+}
+
+.dropdown-item i {
+    width: 20px;
+    text-align: center;
+    margin-right: 10px;
+    color: var(--primary-color);
+}
+
+/* Boutons dropdown */
+#notificationBtn,
+#languageDropdown,
+.dropdown-toggle {
+    background: rgba(139, 92, 246, 0.1);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    color: var(--primary-color);
+    transition: all 0.3s ease;
+    border-radius: 10px;
+    padding: 0.5rem 1rem;
+}
+
+#notificationBtn:hover,
+#languageDropdown:hover,
+.dropdown-toggle:hover {
+    background: rgba(139, 92, 246, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+}
+
+/* Badge de notification */
+#notificationBadge {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.4rem;
+    min-width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--danger-color), #dc2626);
+    border: 2px solid white;
+}
+
+[data-bs-theme="dark"] #notificationBadge {
+    border-color: #252540;
+}
+
+/* Avatar utilisateur */
+.user-avatar {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    transition: transform 0.3s ease;
+}
+
+.user-avatar:hover {
+    transform: scale(1.1);
+}
+
+/* ============================================
+   NOTIFICATION DE TRADUCTION
+============================================ */
+.translation-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    z-index: 9999;
+    width: 350px;
+    max-width: 90vw;
+    border: 1px solid #e5e7eb;
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: all 0.3s ease;
+}
+
+.translation-notification.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+[data-bs-theme="dark"] .translation-notification {
+    background: #1e1e2d;
+    border-color: #374151;
+}
+
+.notification-content {
+    padding: 16px;
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.close-btn:hover {
+    color: #374151;
+}
+
+.notification-body p {
+    margin-bottom: 16px;
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.notification-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+============================================ */
+@media (max-width: 768px) {
+    #sidebar-wrapper {
+        transform: translateX(-100%);
+    }
+
+    .sidebar-open #sidebar-wrapper {
+        transform: translateX(0);
+    }
+
+    #page-content-wrapper {
+        margin-left: 0 !important;
+    }
+
+    .main-content {
+        padding: 1.2rem;
+    }
+
+    .navbar {
+        padding: 1rem;
+    }
+
+    .language-card {
+        padding: 1.2rem;
+    }
+
+    .stat-card {
+        padding: 1rem;
+    }
+
+    .notification-dropdown {
+        min-width: 300px;
+        max-width: 90vw;
+        position: fixed !important;
+        top: var(--header-height) !important;
+        right: 10px !important;
+        left: auto !important;
+    }
+
+    .dropdown-menu {
+        min-width: 250px;
+    }
+}
+
+@media (max-width: 576px) {
+    .main-content {
+        padding: 1rem;
+    }
+
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+    }
+}
+
+/* ============================================
+   SCROLLBAR PERSONNALISÉE
+============================================ */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(139, 92, 246, 0.1);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+}
+
+/* ============================================
+   ANIMATIONS
+============================================ */
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   ÉTATS DE CHARGEMENT
+============================================ */
+.btn.loading {
+    position: relative;
+    color: transparent !important;
+}
+
+.btn.loading::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 50%;
+    left: 50%;
+    margin-left: -10px;
+    margin-top: -10px;
+    border: 2px solid white;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ============================================
+   OVERLAY POUR MOBILE
+============================================ */
+#sidebarOverlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1039;
+}
+
+#sidebarOverlay.show {
+    display: block;
+}
+
+/* ============================================
+   ANIMATIONS D'OBSERVER
+============================================ */
+.animate__animated {
+    animation-duration: 0.6s;
+    animation-fill-mode: both;
+}
+
+.animate__fadeInUp {
+    animation-name: fadeInUpCustom;
+}
+
+@keyframes fadeInUpCustom {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   COULEURS THÈME SOMBRE
+============================================ */
+[data-bs-theme="dark"] .text-muted {
+    color: #94a3b8 !important;
+}
+
+[data-bs-theme="dark"] .bg-white {
+    background-color: #1e1e2d !important;
+}
+
+[data-bs-theme="dark"] .border-bottom {
+    border-color: #374151 !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+[data-bs-theme="dark"] .btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+/* ============================================
+   BOUTON ACTUALISER
+============================================ */
+#refreshBtn {
+    background: linear-gradient(135deg, var(--accent-color), var(--info-color));
+    border: none;
+    color: white;
+}
+
+#refreshBtn:hover {
+    background: linear-gradient(135deg, var(--info-color), var(--accent-color));
+}
+
+/* ============================================
+   ADAPTATION POUR LES BADGES DE NOTIFICATION
+============================================ */
+.has-new {
+    animation: badgePulse 1s ease-in-out;
+}
+
+@keyframes badgePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+/* ============================================
+   CONTENU PRINCIPAL - AJOUTER CES STYLES
+============================================ */
+
+/* Contenu principal - Prend toute la largeur disponible */
+#page-content-wrapper {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+    padding: 0;
+    transition: margin-left var(--transition-speed);
+    width: calc(100% - var(--sidebar-width)); /* Largeur calculée */
+}
+
+.main-content {
+    padding: 1.8rem;
+    animation: fadeIn 0.8s ease-out;
+    max-width: 100%; /* Prend toute la largeur */
+    width: 100%;
+}
+
+/* Container fluid ajusté pour prendre toute la largeur */
+.container-fluid {
+    padding-left: 0;
+    padding-right: 0;
+    max-width: 100%;
+}
+
+/* Rows prennent toute la largeur */
+.row {
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+}
+
+/* Colonnes prennent toute la largeur disponible */
+.col, .col-1, .col-2, .col-3, .col-4, .col-5, .col-6,
+.col-7, .col-8, .col-9, .col-10, .col-11, .col-12,
+.col-lg, .col-lg-1, .col-lg-2, .col-lg-3, .col-lg-4, .col-lg-5,
+.col-lg-6, .col-lg-7, .col-lg-8, .col-lg-9, .col-lg-10,
+.col-lg-11, .col-lg-12,
+.col-md, .col-md-1, .col-md-2, .col-md-3, .col-md-4, .col-md-5,
+.col-md-6, .col-md-7, .col-md-8, .col-md-9, .col-md-10,
+.col-md-11, .col-md-12,
+.col-sm, .col-sm-1, .col-sm-2, .col-sm-3, .col-sm-4, .col-sm-5,
+.col-sm-6, .col-sm-7, .col-sm-8, .col-sm-9, .col-sm-10,
+.col-sm-11, .col-sm-12 {
+    padding-left: 0.75rem; /* Garder un peu de padding */
+    padding-right: 0.75rem;
+}
+
+/* Cartes prennent toute la largeur disponible */
+.language-card, .stat-card, .conversation-card {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Enlever les contraintes de largeur */
+.language-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(139, 92, 246, 0.08);
+    transition: all 0.3s ease;
+    height: 100%;
+    width: 100%; /* Force la largeur */
+}
+
+/* Section de statistiques - ajustement */
+.row.g-3 {
+    width: 100%;
+}
+
+/* Citation du jour - largeur complète */
+.daily-quote-card {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN - Ajustements
+============================================ */
+@media (max-width: 768px) {
+    #page-content-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important; /* Pleine largeur sur mobile */
+    }
+
+    .main-content {
+        padding: 1.2rem;
+        max-width: 100%;
+    }
+
+    /* Sur mobile, les colonnes prennent toute la largeur */
+    .col, .col-lg-6, .col-md-6 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    /* Ajuster le padding sur mobile */
+    .language-card, .stat-card {
+        padding: 1.2rem;
+    }
+}
+
+@media (max-width: 992px) {
+    /* Sur tablette, ajuster les largeurs */
+    .col-lg-8, .col-lg-4 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* ============================================
+   POUR LES ÉLÉMENTS SPÉCIFIQUES DU DASHBOARD
+============================================ */
+
+/* Section de bienvenue - largeur complète */
+.row.mb-3 {
+    width: 100%;
+}
+
+/* Statistiques principales - ajustement */
+.row.g-3.mb-4 {
+    width: 100%;
+}
+
+/* Grille principale */
+.row.g-4 {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* Pour s'assurer que les éléments internes prennent aussi toute la largeur */
+.language-item, .course-item, .stat-card {
+    width: 100%;
+}
+
+/* Container pour les langues */
+#languagesContainer .col-md-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+}
+
+/* Container pour les cours récents */
+#recentCoursesContainer .col-md-6 {
+    flex: 0 0 50%;
+    max-width: 50%;
+}
+
+/* ============================================
+   NAVBAR - Ajustement pour la largeur
+============================================ */
+.navbar .container-fluid {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* ============================================
+   FORCER LA PLEINE LARGEUR POUR CERTAINS ÉLÉMENTS
+============================================ */
+
+/* Pour les sections qui doivent vraiment prendre toute la largeur */
+.full-width {
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    right: 50%;
+    margin-left: -50vw;
+    margin-right: -50vw;
+}
+
+/* ============================================
+   Ajustements supplémentaires pour le layout
+============================================ */
+
+/* Supprimer les contraintes de max-width */
+.main-content > .container-fluid {
+    max-width: none;
+}
+
+/* Ajuster les boutons pour qu'ils s'adaptent */
+.btn-language {
+    white-space: nowrap;
+}
+
+/* Pour les graphiques */
+.chart-container {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* ============================================
+   RESPONSIVE - Ajustements supplémentaires
+============================================ */
+@media (max-width: 576px) {
+    /* Sur très petits écrans, ajuster encore plus */
+    .main-content {
+        padding: 0.75rem;
+    }
+
+    .language-card {
+        padding: 1rem;
+    }
+
+    /* Les statistiques sur une ligne */
+    .row.g-3.mb-4 .col-md-3 {
+        flex: 0 0 50%;
+        max-width: 50%;
+        margin-bottom: 0.75rem;
+    }
+}

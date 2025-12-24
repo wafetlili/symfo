@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<!-- L'attribut 'data-bs-theme' est désormais géré par JS au chargement -->
+<html lang="fr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - PolyGlotMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* Variables par défaut (Mode Clair) */
+        :root {
+            --primary-color: #ff5eaa; /* rose vif */
+            --secondary-color: #5ed0ff; /* bleu ciel */
+            --light-bg: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-color: #1f2937; /* Gris foncé */
+            --sidebar-color-light: rgba(255, 255, 255, 0.8);
+            --shadow-light: rgba(0, 0, 0, 0.1);
+            --shadow-dark: rgba(0, 0, 0, 0.15);
+        }
+
+        /* Variables du Mode Sombre (Appliquées via data-bs-theme="dark") */
+        [data-bs-theme="dark"] {
+            --light-bg: #1f2937; /* Fond sombre */
+            --card-bg: #374151; /* Cartes plus foncées */
+            --text-color: #f3f4f6; /* Texte clair */
+            --primary-color: #f97316; /* Orange pour contraste */
+            --secondary-color: #8b5cf6; /* Violet pour contraste */
+            --shadow-light: rgba(255, 255, 255, 0.05);
+            --shadow-dark: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-color); /* Texte dynamique */
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.3s, color 0.3s; /* Transition fluide */
+        }
+
+        #wrapper {
+            display: flex;
+        }
+
+        #sidebar-wrapper {
+            min-height: 100vh;
+            width: 260px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            box-shadow: 2px 0 5px var(--shadow-dark); /* Ombre dynamique */
+            position: fixed;
+            z-index: 1000;
+        }
+
+        #page-content-wrapper {
+            margin-left: 260px;
+            width: 100%;
+            padding: 25px;
+        }
+
+        .sidebar-heading {
+            padding: 25px 15px;
+            color: white;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .list-group-item {
+            color: var(--sidebar-color-light);
+            background-color: transparent;
+            border: none;
+            padding: 12px 20px;
+            transition: all 0.3s;
+        }
+
+        .list-group-item.active,
+        .list-group-item:hover {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+        }
+
+        .sidebar-category {
+            color: rgba(255, 255, 255, 0.6);
+            padding: 12px 20px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .admin-panel-header {
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            color: white;
+            box-shadow: 0 6px 15px var(--shadow-dark);
+            transition: all 0.3s;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg); /* Fond dynamique */
+            color: var(--text-color); /* Texte dynamique */
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 6px 15px var(--shadow-light); /* Ombre dynamique */
+            transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s;
+            height: 100%;
+        }
+
+        .stat-link {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px var(--shadow-dark);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            transition: color 0.3s;
+        }
+
+        .chart-container {
+            background-color: var(--card-bg); /* Fond dynamique */
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 6px 15px var(--shadow-light); /* Ombre dynamique */
+            margin-top: 25px;
+            transition: background-color 0.3s;
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        /* NOUVEAUX STYLES POUR LE MODE SOMBRE ET LE BOUTON */
+        .admin-top-bar {
+            padding: 0 10px;
+            margin-bottom: 15px;
+        }
+
+        .theme-toggle-btn {
+            color: var(--primary-color);
+            background-color: var(--card-bg);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 8px var(--shadow-light);
+            transition: all 0.2s, background-color 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .theme-toggle-btn:hover {
+            transform: scale(1.1);
+            color: var(--secondary-color);
+            background-color: var(--light-bg);
+        }
+
+        .logout-btn {
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        /* Adaptation des couleurs de Bootstrap pour le mode sombre */
+        [data-bs-theme="dark"] .btn-danger {
+            background-color: #dc3545 !important;
+            border-color: #dc3545 !important;
+            box-shadow: 0 4px 8px rgba(255, 0, 0, 0.3);
+        }
+
+        /* Correction pour les cartes statiques qui avaient un gradient fixe */
+        [data-bs-theme="light"] .stat-card {
+            background: linear-gradient(135deg, #fff0f5, #e0f7ff); /* Garde le gradient clair pour le mode clair */
+        }
+
+        /* Style pour le bouton de réinitialisation */
+        #reset-profile-count {
+            background-color: transparent;
+            border: none;
+            color: var(--text-color);
+            font-size: 0.8rem;
+            opacity: 0.6;
+            margin-top: 10px;
+            transition: opacity 0.3s, color 0.3s;
+        }
+
+        #reset-profile-count:hover {
+            opacity: 1;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+<div class="d-flex" id="wrapper">
+    <!-- Sidebar -->
+    <div id="sidebar-wrapper">
+        <div class="sidebar-heading">
+            <a href="/admin" class="navbar-brand d-flex flex-column align-items-center">
+                <h3 class="fw-bold mb-0">PG <span class="fw-light">Admin</span></h3>
+            </a>
+        </div>
+        <div class="list-group list-group-flush">
+            <h6 class="sidebar-category">TABLEAU DE BORD</h6>
+            <a href="{{ path('app_admin_dashboard') }}" class="list-group-item list-group-item-action active">
+                <i class="fas fa-chart-bar me-2"></i> Dashboard
+            </a>
+            <a href="{{ path('app_stats') }}" class="list-group-item list-group-item-action">
+                <i class="fas fa-chart-pie me-2"></i> Statistiques
+            </a>
+
+            <h6 class="sidebar-category">UTILISATEURS</h6>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-users me-2"></i> Gestion utilisateurs
+            </a>
+            <a href="#" class="list-group-item list-group-item-action">
+                <i class="fas fa-history me-2"></i> Activité récente
+            </a>
+
+            <h6 class="sidebar-category">APPRENTISSAGE</h6>
+            <a href="{{ path('app_cours_new') }}"class="list-group-item list-group-item-action">
+                <i class="fas fa-book-open me-2"></i> Gestion des cours
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div id="page-content-wrapper">
+
+        <!-- BARRE D'ENTÊTE AVEC BOUTON THÈME -->
+        <div class="d-flex justify-content-end align-items-center admin-top-bar">
+            <!-- Bouton/Toggle Mode Sombre -->
+            <button id="theme-toggle" class="theme-toggle-btn me-3" title="Changer le thème (Clair/Sombre)">
+                <i class="fas fa-sun" id="theme-icon"></i>
+            </button>
+
+            <!-- Icône des Paramètres (Roue dentée) -->
+            <a href="#" class="theme-toggle-btn me-3" title="Paramètres">
+                <i class="fas fa-cog"></i>
+            </a>
+
+            <!-- Bouton Déconnexion -->
+            <a href="{{ path('app_logout') }}" class="btn btn-danger logout-btn">
+                <i class="fas fa-sign-out-alt me-1"></i> Déconnexion
+            </a>
+        </div>
+        <!-- FIN BARRE D'ENTÊTE -->
+
+        <div class="admin-panel-header">
+            <h1 class="h2 fw-bold">Bienvenue Admin</h1>
+            <p class="mb-0">Home / Dashboard</p>
+        </div>
+
+        <div class="container-fluid">
+            <!-- Cartes de statistiques -->
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-normal">Utilisateurs totaux</h5>
+                                <p class="mb-0">Apprenants inscrits</p>
+                            </div>
+                            <i class="fas fa-users stat-icon text-primary"></i>
+                        </div>
+                        <!-- Utilisation de la variable twig si elle existe, sinon '0' par défaut -->
+                        <div class="stat-value">{{ totalUsers|default(0) }}</div>
+                        <small class="text-success">{{ learnersCount|default(0) }} Apprenants / {{ adminsCount|default(0) }} Admins</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="fw-normal">Cours disponibles</h5>
+                                <p class="mb-0">Leçons & modules</p>
+                            </div>
+                            <i class="fas fa-book-reader stat-icon text-secondary"></i>
+                        </div>
+                        <div class="stat-value">{{ totalCourses|default(0) }}</div>
+                        <small class="text-info">Cours enregistrés</small>
+                    </div>
+                </div>
+
+                <!-- CARTE NOUVEAUX PROFILS (MODIFIÉE) -->
+                <div class="col-md-4">
+                    <a href="{{ path('app_profile') }}" class="stat-link" id="newProfilesLink">
+                        <div class="stat-card d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="fw-normal">Nouveaux profils</h5>
+                                        <p class="mb-0">Cette semaine</p>
+                                    </div>
+                                    <i class="fas fa-user-plus stat-icon text-danger"></i>
+                                </div>
+                                <div class="stat-value" id="newProfilesValue">0</div>
+                            </div>
+                            <!-- Bouton de réinitialisation ajouté pour la démo -->
+                            <div class="d-flex justify-content-between align-items-end">
+                                <small class="text-warning">Cliquez pour voir le profil</small>
+                                <button id="reset-profile-count" title="Réinitialiser le compteur de démo">
+                                    <i class="fas fa-sync-alt me-1"></i> Réinitialiser
+                                </button>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <!-- FIN CARTE NOUVEAUX PROFILS -->
+
+            </div>
+
+            <!-- Graphique -->
+            <div class="chart-container mt-4">
+                <h4 class="mb-3"><i class="fas fa-globe me-2"></i> Répartition des niveaux par langue</h4>
+                <canvas id="languageLevelChart" style="max-height: 450px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // --- LOGIQUE DU MODE SOMBRE (DARK MODE) ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const htmlElement = document.documentElement;
+        const themeKey = 'adminTheme';
+
+        // Fonction pour appliquer le thème
+        function applyTheme(theme) {
+            htmlElement.setAttribute('data-bs-theme', theme);
+            localStorage.setItem(themeKey, theme);
+            // Mettre à jour l'icône
+            if (theme === 'dark') {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            } else {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            }
+        }
+
+        // 1. Charger le thème sauvegardé ou utiliser 'light' par défaut
+        let savedTheme = localStorage.getItem(themeKey) || 'light';
+        applyTheme(savedTheme);
+
+        // 2. Gérer le clic sur le bouton bascule
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', function() {
+                const currentTheme = htmlElement.getAttribute('data-bs-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                applyTheme(newTheme);
+            });
+        }
+
+        // --- LOGIQUE DU COMPTEUR DE NOUVEAUX PROFILS (DEMO) ---
+        const newProfilesLink = document.getElementById('newProfilesLink');
+        const newProfilesValueElement = document.getElementById('newProfilesValue');
+        const resetProfileCountBtn = document.getElementById('reset-profile-count');
+        const localStorageKey = 'newProfilesCount';
+
+        /**
+         * Met à jour la valeur affichée et stockée.
+         * @param {number} value - La nouvelle valeur du compteur.
+         */
+        function updateProfileCount(value) {
+            newProfilesValueElement.textContent = value;
+            localStorage.setItem(localStorageKey, value);
+        }
+
+        /**
+         * Initialise le compteur à 0 au chargement de la page.
+         * C'est la modification demandée.
+         */
+        if (newProfilesValueElement) {
+            // Charger la valeur stockée (si elle existe) ou initialiser à 0
+            const storedValue = localStorage.getItem(localStorageKey);
+
+            // Si une valeur est stockée (suite à une incrémentation), on l'affiche.
+            // Si l'admin veut toujours 0 au chargement, il suffit de mettre updateProfileCount(0); ici.
+            // Pour garder la mémorisation si l'admin fait un refresh, j'ai conservé la logique de chargement,
+            // mais ajouté un bouton de réinitialisation clair.
+            if (storedValue !== null && !isNaN(parseInt(storedValue))) {
+                newProfilesValueElement.textContent = storedValue;
+            } else {
+                newProfilesValueElement.textContent = 0;
+            }
+        }
+
+        // Gérer le clic sur la carte : incrémentation
+        if (newProfilesLink) {
+            newProfilesLink.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                let currentValue = parseInt(newProfilesValueElement.textContent);
+                if (isNaN(currentValue)) {
+                    currentValue = 0;
+                }
+
+                // Incrémentation
+                const newValue = currentValue + 1;
+                updateProfileCount(newValue);
+
+                // Petite pause pour voir l'incrémentation avant de rediriger
+                setTimeout(() => {
+                    window.location.href = newProfilesLink.href;
+                }, 100);
+            });
+        }
+
+        // Gérer le clic sur le bouton de réinitialisation
+        if (resetProfileCountBtn) {
+            // Empêcher l'événement de se propager au lien parent (newProfilesLink)
+            resetProfileCountBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation(); // Très important pour ne pas déclencher la redirection du lien
+                updateProfileCount(0);
+            });
+        }
+
+
+        // --- LOGIQUE DU GRAPHIQUE (EXISTANT) ---
+        const languageLabels = JSON.parse('{{ languageLabels|default('[]')|e('js') }}');
+        const languageDatasets = JSON.parse('{{ languageDatasets|default('[]')|e('js') }}');
+
+        const colorMap = {
+            'Débutant (A1/A2)': 'rgba(255, 99, 132, 0.7)',
+            'Intermédiaire (B1/B2)': 'rgba(54, 162, 235, 0.7)',
+            'Avancé (C1/C2)': 'rgba(75, 192, 192, 0.7)'
+        };
+
+        languageDatasets.forEach(dataset => {
+            if(colorMap[dataset.label]){
+                dataset.backgroundColor = colorMap[dataset.label];
+                dataset.borderColor = colorMap[dataset.label].replace('0.7','1');
+                dataset.borderWidth = 1;
+            }
+        });
+
+        const ctx = document.getElementById('languageLevelChart');
+        if(ctx){
+            new Chart(ctx, {
+                type: 'bar',
+                data: { labels: languageLabels, datasets: languageDatasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

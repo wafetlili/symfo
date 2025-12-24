@@ -1,0 +1,1495 @@
+{# templates/cours/quiz.html.twig #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('fr') }}" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="csrf-token" content="{{ csrf_token('authenticate') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'quiz.title'|trans({'%language%': language, '%niveau%': niveau|capitalize}) }} - PolyGlotMate</title>
+    <link rel="icon" type="image/x-icon" href="/img/ic.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* MODAL STYLES - AJOUTEZ CES STYLES */
+        .modal-backdrop {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.7) !important;
+        }
+
+        .results-modal {
+            animation: modalSlideIn 0.5s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            position: relative;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-circle::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            z-index: -1;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .success-gradient {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .warning-gradient {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .danger-gradient {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(139, 92, 246, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] .stat-card {
+            background: #2d2d47;
+            border-color: rgba(139, 92, 246, 0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            z-index: 1050;
+            transition: all 0.3s ease;
+        }
+
+        .btn-close-modal:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+        :root {
+            --primary-color: #8b5cf6;
+            --secondary-color: #ec4899;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --dark-color: #1e1e2d;
+            --light-color: #f8fafc;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --transition-speed: 0.4s;
+            --card-shadow: 0 10px 25px rgba(139, 92, 246, 0.1);
+            --hover-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+        }
+
+        [data-bs-theme="dark"] {
+            --dark-color: #f8fafc;
+            --light-color: #1e1e2d;
+            --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            --hover-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            min-height: 100vh;
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        /* RTL support */
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .rtl .list-group-item i {
+            margin-right: 0;
+            margin-left: 10px;
+        }
+
+        .rtl .question-number {
+            margin-right: 0;
+            margin-left: 1rem;
+        }
+
+        /* Quiz specific styles */
+        .quiz-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem;
+            border-radius: 18px;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50%" y="50%" font-size="20" fill="rgba(255,255,255,0.1)" text-anchor="middle" dy=".3em">?</text></svg>');
+            opacity: 0.1;
+        }
+
+        .quiz-timer {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .quiz-question {
+            padding: 1.5rem;
+            border-radius: 15px;
+            background: white;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        [data-bs-theme="dark"] .quiz-question {
+            background: linear-gradient(145deg, #252540, #1e1e35);
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+
+        .quiz-options {
+            margin-top: 1.5rem;
+        }
+
+        .quiz-option {
+            padding: 1rem 1.5rem;
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        [data-bs-theme="dark"] .quiz-option {
+            background: #2d2d47;
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.1);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary-color);
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .btn-quiz {
+            padding: 0.8rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-quiz-next {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .btn-quiz-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Language selector */
+        .language-selector {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .language-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .language-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+        }
+
+        .language-dropdown {
+            position: absolute;
+            bottom: 60px;
+            right: 0;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            padding: 0.5rem;
+            display: none;
+            min-width: 200px;
+        }
+
+        [data-bs-theme="dark"] .language-dropdown {
+            background: #1e1e35;
+        }
+
+        .language-dropdown.show {
+            display: block;
+        }
+
+        .language-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .language-item:hover {
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .language-item.active {
+            background: rgba(139, 92, 246, 0.2);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="{{ app.request.locale in ['ar', 'he'] ? 'rtl' : 'ltr' }}">
+<div class="language-selector">
+    <button class="language-btn" id="languageToggleBtn">
+        <i class="fas fa-globe"></i>
+    </button>
+    <div class="language-dropdown" id="languageDropdown">
+        <div class="language-item" onclick="setLanguage('fr')">
+            <i class="fas fa-language me-2"></i> Français
+        </div>
+        <div class="language-item" onclick="setLanguage('ar')">
+            <i class="fas fa-language me-2"></i> العربية
+        </div>
+        <div class="language-item" onclick="setLanguage('en')">
+            <i class="fas fa-language me-2"></i> English
+        </div>
+        <div class="language-item" onclick="setLanguage('es')">
+            <i class="fas fa-language me-2"></i> Español
+        </div>
+        <div class="language-item" onclick="setLanguage('de')">
+            <i class="fas fa-language me-2"></i> Deutsch
+        </div>
+        <div class="language-item" onclick="setLanguage('it')">
+            <i class="fas fa-language me-2"></i> Italiano
+        </div>
+        <div class="language-item" onclick="setLanguage('pt')">
+            <i class="fas fa-language me-2"></i> Português
+        </div>
+        <div class="language-item" onclick="setLanguage('zh')">
+            <i class="fas fa-language me-2"></i> 中文
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="quiz-container mx-auto" style="max-width: 900px;">
+        <!-- Quiz Header -->
+        <div class="quiz-header">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-white d-flex align-items-center justify-content-center me-3"
+                         style="width: 60px; height: 60px; background: rgba(255, 255, 255, 0.2);">
+                        <i class="fas fa-brain text-white fa-2x"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bold mb-1" id="quiz-title">{{ 'quiz.title'|trans({'%language%': language, '%niveau%': niveau|capitalize}) }}</h2>
+                        <p class="mb-0 opacity-90" id="quiz-level">{{ 'quiz.level'|trans({'%niveau%': niveau}) }} - 20 {{ 'quiz.questions'|trans }}</p>
+                    </div>
+                </div>
+                <div class="quiz-timer">
+                    <i class="fas fa-clock me-2"></i>
+                    <span id="quiz-timer-display">30:00</span>
+                </div>
+            </div>
+
+            <div class="quiz-progress">
+                <div class="quiz-progress-bar" id="quiz-progress-bar" style="width: 5%"></div>
+            </div>
+            <div class="d-flex justify-content-between mt-2">
+                <small id="progress-text">{{ 'quiz.progress'|trans }}: 5%</small>
+                <small id="question-count">{{ 'quiz.question'|trans }} 1/20</small>
+            </div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quiz-content">
+            <!-- Will be loaded by JavaScript -->
+        </div>
+
+        <!-- Navigation -->
+        <div class="quiz-navigation d-flex justify-content-between align-items-center mt-4">
+            <button class="btn btn-outline-secondary" id="prev-btn" onclick="previousQuestion()">
+                <i class="fas fa-arrow-left me-2"></i>{{ 'quiz.previous'|trans }}
+            </button>
+            <div>
+                <span class="me-3 text-muted" id="answered-count">0/20 {{ 'quiz.answered'|trans }}</span>
+                <button class="btn btn-quiz btn-quiz-next" id="next-btn" onclick="nextQuestion()">
+                    {{ 'quiz.next'|trans }}<i class="fas fa-arrow-right ms-2"></i>
+                </button>
+                <button class="btn btn-success d-none" id="submit-btn" onclick="submitQuiz()">
+                    <i class="fas fa-paper-plane me-2"></i>{{ 'quiz.submit'|trans }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- AJOUTEZ CE MODAL À LA FIN DU BODY (avant les scripts) -->
+<div class="modal fade" id="resultsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content results-modal border-0">
+            <!-- Background pattern -->
+            <div class="position-absolute w-100 h-100" style="
+                background: url('data:image/svg+xml,<svg width=\"200\" height=\"200\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M100,0 C155.228,0 200,44.772 200,100 C200,155.228 155.228,200 100,200 C44.772,200 0,155.228 0,100 C0,44.772 44.772,0 100,0 Z\" fill=\"none\" stroke=\"rgba(139,92,246,0.1)\" stroke-width=\"2\"/></svg>');
+            opacity: 0.3;
+            z-index: 0;
+            "></div>
+
+        <button type="button" class="btn-close-modal" onclick="closeResultsModal()">
+            <i class="fas fa-times"></i>
+        </button>
+
+        <div class="modal-body p-5 position-relative" style="z-index: 1;">
+            <!-- Header with animated result circle -->
+            <div class="text-center mb-5">
+                <div id="resultCircle" class="result-circle success-gradient">
+                    <div class="score-display" id="finalScore">0%</div>
+                </div>
+
+                <h2 class="fw-bold mb-3" id="resultTitle">
+                    <i class="fas fa-trophy me-2"></i>
+                    {{ 'quiz.results'|trans }}
+                </h2>
+
+                <p class="text-muted" id="resultMessage">
+                    {{ 'quiz.results_loading'|trans }}
+                </p>
+            </div>
+
+            <!-- Detailed Statistics -->
+            <div class="row g-4 mb-5">
+                <div class="col-md-6">
+                    <div class="stat-card text-center">
+                        <div class="stat-value text-success" id="correctAnswers">0</div>
+                        <div class="stat-label">{{ 'quiz.correct'|trans }}</div>
+                        <div class="progress mt-2" style="height: 8px;">
+                            <div id="correctProgress" class="progress-bar bg-success" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="stat-card text-center">
+                        <div class="stat-value text-danger" id="incorrectAnswers">0</div>
+                        <div class="stat-label">{{ 'quiz.incorrect'|trans }}</div>
+                        <div class="progress mt-2" style="height: 8px;">
+                            <div id="incorrectProgress" class="progress-bar bg-danger" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="stat-card text-center">
+                        <div class="stat-value text-primary" id="timeSpent">0</div>
+                        <div class="stat-label">{{ 'quiz.time_spent'|trans }}</div>
+                        <div class="small text-muted mt-2" id="timeFormatted">00:00</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="stat-card text-center">
+                        <div class="stat-value" id="accuracyRate">0%</div>
+                        <div class="stat-label">{{ 'quiz.accuracy'|trans }}</div>
+                        <div class="small text-muted mt-2">
+                            <i class="fas fa-chart-line me-1"></i>
+                            <span id="performanceLevel">{{ 'quiz.calculating'|trans }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3">
+                <a href="{{ path('app_user_cours_language', {'language': language}) }}"
+                   class="btn btn-primary btn-lg px-5 py-3 d-flex align-items-center" id="backToCoursesBtn">
+                    <i class="fas fa-arrow-left me-3"></i>
+                    <span>{{ 'quiz.back_to_courses'|trans }}</span>
+                </a>
+
+                <button class="btn btn-outline-primary btn-lg px-5 py-3 d-flex align-items-center"
+                        onclick="showDetailedResults()" id="detailsBtn">
+                    <i class="fas fa-list-alt me-3"></i>
+                    <span>{{ 'quiz.view_details'|trans }}</span>
+                </button>
+
+                <button class="btn btn-success btn-lg px-5 py-3 d-flex align-items-center"
+                        onclick="restartQuizModal()" id="retryBtn">
+                    <i class="fas fa-redo me-3"></i>
+                    <span>{{ 'quiz.try_again'|trans }}</span>
+                </button>
+            </div>
+
+            <!-- Share results (optional) -->
+            <div class="text-center mt-5 pt-4 border-top">
+                <small class="text-muted d-block mb-3">{{ 'quiz.share_results'|trans }}</small>
+                <div class="d-flex justify-content-center gap-3">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="shareOnWhatsApp()">
+                        <i class="fab fa-whatsapp"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="shareOnTwitter()">
+                        <i class="fab fa-twitter"></i>
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="copyResultsLink()">
+                        <i class="fas fa-link"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- MODAL DES RÉSULTATS DÉTAILLÉS -->
+<div class="modal fade" id="detailedResultsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    {{ 'quiz.detailed_results'|trans }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>{{ 'quiz.question_number'|trans }}</th>
+                            <th>{{ 'quiz.question'|trans }}</th>
+                            <th>{{ 'quiz.your_answer'|trans }}</th>
+                            <th>{{ 'quiz.correct_answer'|trans }}</th>
+                            <th>{{ 'quiz.status'|trans }}</th>
+                            <th>{{ 'quiz.points'|trans }}</th>
+                        </tr>
+                        </thead>
+                        <tbody id="detailedResultsBody">
+                        <!-- Les résultats détaillés seront ajoutés ici -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    // ==================== TRANSLATION DATA ====================
+    const TRANSLATIONS = {
+        'fr': {
+            'quiz.title': 'Quiz %language% - %niveau%',
+            'quiz.level': 'Niveau %niveau%',
+            'quiz.questions': 'questions',
+            'quiz.progress': 'Progression',
+            'quiz.question': 'Question',
+            'quiz.answered': 'répondues',
+            'quiz.previous': 'Précédent',
+            'quiz.next': 'Suivant',
+            'quiz.submit': 'Soumettre',
+            'instructions': 'Sélectionnez la réponse correcte. Les options sont en %language%.',
+            'course_language': 'Langue du cours : %language%',
+            'your_interface': 'Votre interface : %lang%',
+
+            // Questions
+            'q1': 'Que signifie "Bonjour" en anglais ?',
+            'q2': 'Traduisez : "Merci"',
+            'q3': 'Quel est le mot anglais pour "Chien" ?',
+            'q4': 'Comment dit-on "Je suis" en anglais ?',
+            'q5': 'Que signifie "S\'il vous plaît" ?',
+            'q6': 'Traduisez "Livre" en anglais',
+            'q7': 'Quelle est la traduction anglaise de "Je mange" ?',
+            'q8': 'Comment dit-on "Eau" en anglais ?',
+            'q9': 'Que signifie "Maison" en anglais ?',
+            'q10': 'Traduisez "Je m\'appelle" en anglais',
+            'q11': 'Quelle est la traduction anglaise de "Au revoir" ?',
+            'q12': 'Que signifie "Pain" en anglais ?',
+            'q13': 'Comment dit-on "J\'ai" en anglais ?',
+            'q14': 'Quel est le mot anglais pour "Oui" ?',
+            'q15': 'Traduisez "Pomme" en anglais',
+            'q16': 'Que signifie "Je vais" en anglais ?',
+            'q17': 'Comment traduire "Comment ça va ?" en anglais ?',
+            'q18': 'Quel est l\'équivalent anglais de "Voiture" ?',
+            'q19': 'Comment dit-on "Je vois" en anglais ?',
+            'q20': 'Que signifie "Je ne comprends pas" en anglais ?'
+        },
+        'ar': {
+            'quiz.title': 'اختبار %language% - %niveau%',
+            'quiz.level': 'المستوى %niveau%',
+            'quiz.questions': 'أسئلة',
+            'quiz.progress': 'التقدم',
+            'quiz.question': 'سؤال',
+            'quiz.answered': 'تمت الإجابة',
+            'quiz.previous': 'السابق',
+            'quiz.next': 'التالي',
+            'quiz.submit': 'تقديم',
+            'instructions': 'اختر الإجابة الصحيحة. الخيارات باللغة %language%.',
+            'course_language': 'لغة الدورة: %language%',
+            'your_interface': 'واجهتك: %lang%',
+
+            // Questions
+            'q1': 'ماذا تعني كلمة "Bonjour" بالإنجليزية؟',
+            'q2': 'ترجم: "Merci"',
+            'q3': 'ما هي الكلمة الإنجليزية لـ "Chien"؟',
+            'q4': 'كيف تقول "Je suis" بالإنجليزية؟',
+            'q5': 'ماذا تعني "S\'il vous plaît"؟',
+            'q6': 'ترجم "Livre" إلى الإنجليزية',
+            'q7': 'ما هي الترجمة الإنجليزية لـ "Je mange"؟',
+            'q8': 'كيف تقول "Eau" بالإنجليزية؟',
+            'q9': 'ماذا تعني "Maison" بالإنجليزية؟',
+            'q10': 'ترجم "Je m\'appelle" إلى الإنجليزية',
+            'q11': 'ما هي الترجمة الإنجليزية لـ "Au revoir"؟',
+            'q12': 'ماذا تعني "Pain" بالإنجليزية؟',
+            'q13': 'كيف تقول "J\'ai" بالإنجليزية؟',
+            'q14': 'ما هي الكلمة الإنجليزية لـ "Oui"؟',
+            'q15': 'ترجم "Pomme" إلى الإنجليزية',
+            'q16': 'ماذا تعني "Je vais" بالإنجليزية؟',
+            'q17': 'كيف تترجم "Comment ça va ؟" إلى الإنجليزية؟',
+            'q18': 'ما هو المكافئ الإنجليزي لـ "Voiture"؟',
+            'q19': 'كيف تقول "Je vois" بالإنجليزية؟',
+            'q20': 'ماذا تعني "Je ne comprends pas" بالإنجليزية؟'
+        },
+        'en': {
+            'quiz.title': '%language% Quiz - %niveau%',
+            'quiz.level': '%niveau% Level',
+            'quiz.questions': 'questions',
+            'quiz.progress': 'Progress',
+            'quiz.question': 'Question',
+            'quiz.answered': 'answered',
+            'quiz.previous': 'Previous',
+            'quiz.next': 'Next',
+            'quiz.submit': 'Submit',
+            'instructions': 'Select the correct answer. Options are in %language%.',
+            'course_language': 'Course language: %language%',
+            'your_interface': 'Your interface: %lang%',
+
+            // Questions
+            'q1': 'What does "Bonjour" mean in English?',
+            'q2': 'Translate: "Merci"',
+            'q3': 'What is the English word for "Chien"?',
+            'q4': 'How do you say "Je suis" in English?',
+            'q5': 'What does "S\'il vous plaît" mean?',
+            'q6': 'Translate "Livre" to English',
+            'q7': 'What is the English translation of "Je mange"?',
+            'q8': 'How do you say "Eau" in English?',
+            'q9': 'What does "Maison" mean in English?',
+            'q10': 'Translate "Je m\'appelle" to English',
+            'q11': 'What is the English translation of "Au revoir"?',
+            'q12': 'What does "Pain" mean in English?',
+            'q13': 'How do you say "J\'ai" in English?',
+            'q14': 'What is the English word for "Oui"?',
+            'q15': 'Translate "Pomme" to English',
+            'q16': 'What does "Je vais" mean in English?',
+            'q17': 'How to translate "Comment ça va?" to English?',
+            'q18': 'What is the English equivalent of "Voiture"?',
+            'q19': 'How do you say "Je vois" in English?',
+            'q20': 'What does "Je ne comprends pas" mean in English?'
+        },
+        'es': {
+            'quiz.title': 'Examen %language% - %niveau%',
+            'quiz.level': 'Nivel %niveau%',
+            'quiz.questions': 'preguntas',
+            'quiz.progress': 'Progreso',
+            'quiz.question': 'Pregunta',
+            'quiz.answered': 'respondidas',
+            'quiz.previous': 'Anterior',
+            'quiz.next': 'Siguiente',
+            'quiz.submit': 'Enviar',
+            'instructions': 'Seleccione la respuesta correcta. Las opciones están en %language%.',
+            'course_language': 'Idioma del curso: %language%',
+            'your_interface': 'Tu interfaz: %lang%',
+
+            // Questions
+            'q1': '¿Qué significa "Bonjour" en inglés?',
+            'q2': 'Traduce: "Merci"',
+            'q3': '¿Cuál es la palabra en inglés para "Chien"?',
+            'q4': '¿Cómo se dice "Je suis" en inglés?',
+            'q5': '¿Qué significa "S\'il vous plaît"?',
+            'q6': 'Traduce "Livre" al inglés',
+            'q7': '¿Cuál es la traducción al inglés de "Je mange"?',
+            'q8': '¿Cómo se dice "Eau" en inglés?',
+            'q9': '¿Qué significa "Maison" en inglés?',
+            'q10': 'Traduce "Je m\'appelle" al inglés',
+            'q11': '¿Cuál es la traducción al inglés de "Au revoir"?',
+            'q12': '¿Qué significa "Pain" en inglés?',
+            'q13': '¿Cómo se dice "J\'ai" en inglés?',
+            'q14': '¿Cuál es la palabra en inglés para "Oui"?',
+            'q15': 'Traduce "Pomme" al inglés',
+            'q16': '¿Qué significa "Je vais" en inglés?',
+            'q17': '¿Cómo traducir "Comment ça va?" al inglés?',
+            'q18': '¿Cuál es el equivalente en inglés de "Voiture"?',
+            'q19': '¿Cómo se dice "Je vois" en inglés?',
+            'q20': '¿Qué significa "Je ne comprends pas" en inglés?'
+        },
+        'de': {
+            'quiz.title': '%language% Quiz - %niveau%',
+            'quiz.level': '%niveau% Niveau',
+            'quiz.questions': 'Fragen',
+            'quiz.progress': 'Fortschritt',
+            'quiz.question': 'Frage',
+            'quiz.answered': 'beantwortet',
+            'quiz.previous': 'Zurück',
+            'quiz.next': 'Weiter',
+            'quiz.submit': 'Einreichen',
+            'instructions': 'Wählen Sie die richtige Antwort. Optionen sind in %language%.',
+            'course_language': 'Kurssprache: %language%',
+            'your_interface': 'Ihre Oberfläche: %lang%',
+
+            // Questions
+            'q1': 'Was bedeutet "Bonjour" auf Englisch?',
+            'q2': 'Übersetzen: "Merci"',
+            'q3': 'Was ist das englische Wort für "Chien"?',
+            'q4': 'Wie sagt man "Je suis" auf Englisch?',
+            'q5': 'Was bedeutet "S\'il vous plaît"?',
+            'q6': 'Übersetzen Sie "Livre" ins Englische',
+            'q7': 'Was ist die englische Übersetzung von "Je mange"?',
+            'q8': 'Wie sagt man "Eau" auf Englisch?',
+            'q9': 'Was bedeutet "Maison" auf Englisch?',
+            'q10': 'Übersetzen Sie "Je m\'appelle" ins Englische',
+            'q11': 'Was ist die englische Übersetzung von "Au revoir"?',
+            'q12': 'Was bedeutet "Pain" auf Englisch?',
+            'q13': 'Wie sagt man "J\'ai" auf Englisch?',
+            'q14': 'Was ist das englische Wort für "Oui"?',
+            'q15': 'Übersetzen Sie "Pomme" ins Englische',
+            'q16': 'Was bedeutet "Je vais" auf Englisch?',
+            'q17': 'Wie übersetzt man "Comment ça va?" ins Englische?',
+            'q18': 'Was ist das englische Äquivalent von "Voiture"?',
+            'q19': 'Wie sagt man "Je vois" auf Englisch?',
+            'q20': 'Was bedeutet "Je ne comprends pas" auf Englisch?'
+        },
+        'it': {
+            'quiz.title': 'Quiz %language% - %niveau%',
+            'quiz.level': 'Livello %niveau%',
+            'quiz.questions': 'domande',
+            'quiz.progress': 'Progresso',
+            'quiz.question': 'Domanda',
+            'quiz.answered': 'risposte',
+            'quiz.previous': 'Precedente',
+            'quiz.next': 'Successivo',
+            'quiz.submit': 'Invia',
+            'instructions': 'Seleziona la risposta corretta. Le opzioni sono in %language%.',
+            'course_language': 'Lingua del corso: %language%',
+            'your_interface': 'La tua interfaccia: %lang%',
+
+            // Questions
+            'q1': 'Cosa significa "Bonjour" in inglese?',
+            'q2': 'Traduci: "Merci"',
+            'q3': 'Qual è la parola inglese per "Chien"?',
+            'q4': 'Come si dice "Je suis" in inglese?',
+            'q5': 'Cosa significa "S\'il vous plaît"?',
+            'q6': 'Traduci "Livre" in inglese',
+            'q7': 'Qual è la traduzione inglese di "Je mange"?',
+            'q8': 'Come si dice "Eau" in inglese?',
+            'q9': 'Cosa significa "Maison" in inglese?',
+            'q10': 'Traduci "Je m\'appelle" in inglese',
+            'q11': 'Qual è la traduzione inglese di "Au revoir"?',
+            'q12': 'Cosa significa "Pain" in inglese?',
+            'q13': 'Come si dice "J\'ai" in inglese?',
+            'q14': 'Qual è la parola inglese per "Oui"?',
+            'q15': 'Traduci "Pomme" in inglese',
+            'q16': 'Cosa significa "Je vais" in inglese?',
+            'q17': 'Come tradurre "Comment ça va?" in inglese?',
+            'q18': 'Qual è l\'equivalente inglese di "Voiture"?',
+            'q19': 'Come si dice "Je vois" in inglese?',
+            'q20': 'Cosa significa "Je ne comprends pas" in inglese?'
+        },
+        'pt': {
+            'quiz.title': 'Quiz %language% - %niveau%',
+            'quiz.level': 'Nível %niveau%',
+            'quiz.questions': 'perguntas',
+            'quiz.progress': 'Progresso',
+            'quiz.question': 'Pergunta',
+            'quiz.answered': 'respondidas',
+            'quiz.previous': 'Anterior',
+            'quiz.next': 'Próximo',
+            'quiz.submit': 'Enviar',
+            'instructions': 'Selecione a resposta correta. As opções estão em %language%.',
+            'course_language': 'Idioma do curso: %language%',
+            'your_interface': 'Sua interface: %lang%',
+
+            // Questions
+            'q1': 'O que significa "Bonjour" em inglês?',
+            'q2': 'Traduza: "Merci"',
+            'q3': 'Qual é a palavra em inglês para "Chien"?',
+            'q4': 'Como se diz "Je suis" em inglês?',
+            'q5': 'O que significa "S\'il vous plaît"?',
+            'q6': 'Traduza "Livre" para inglês',
+            'q7': 'Qual é a tradução em inglês de "Je mange"?',
+            'q8': 'Como se diz "Eau" em inglês?',
+            'q9': 'O que significa "Maison" em inglês?',
+            'q10': 'Traduza "Je m\'appelle" para inglês',
+            'q11': 'Qual é a tradução em inglês de "Au revoir"?',
+            'q12': 'O que significa "Pain" em inglês?',
+            'q13': 'Como se diz "J\'ai" em inglês?',
+            'q14': 'Qual é a palavra em inglês para "Oui"?',
+            'q15': 'Traduza "Pomme" para inglês',
+            'q16': 'O que significa "Je vais" em inglês?',
+            'q17': 'Como traduzir "Comment ça va?" para inglês?',
+            'q18': 'Qual é o equivalente em inglês de "Voiture"?',
+            'q19': 'Como se diz "Je vois" em inglês?',
+            'q20': 'O que significa "Je ne comprends pas" em inglês?'
+        },
+        'zh': {
+            'quiz.title': '%language% 测验 - %niveau%',
+            'quiz.level': '%niveau% 水平',
+            'quiz.questions': '问题',
+            'quiz.progress': '进度',
+            'quiz.question': '问题',
+            'quiz.answered': '已答',
+            'quiz.previous': '上一题',
+            'quiz.next': '下一题',
+            'quiz.submit': '提交',
+            'instructions': '选择正确答案。选项为%language%。',
+            'course_language': '课程语言：%language%',
+            'your_interface': '您的界面：%lang%',
+
+            // Questions
+            'q1': '"Bonjour" 在英语中是什么意思？',
+            'q2': '翻译："Merci"',
+            'q3': '"Chien" 的英语单词是什么？',
+            'q4': '"Je suis" 用英语怎么说？',
+            'q5': '"S\'il vous plaît" 是什么意思？',
+            'q6': '将 "Livre" 翻译成英语',
+            'q7': '"Je mange" 的英语翻译是什么？',
+            'q8': '"Eau" 用英语怎么说？',
+            'q9': '"Maison" 在英语中是什么意思？',
+            'q10': '将 "Je m\'appelle" 翻译成英语',
+            'q11': '"Au revoir" 的英语翻译是什么？',
+            'q12': '"Pain" 在英语中是什么意思？',
+            'q13': '"J\'ai" 用英语怎么说？',
+            'q14': '"Oui" 的英语单词是什么？',
+            'q15': '将 "Pomme" 翻译成英语',
+            'q16': '"Je vais" 在英语中是什么意思？',
+            'q17': '如何将 "Comment ça va?" 翻译成英语？',
+            'q18': '"Voiture" 的英语对应词是什么？',
+            'q19': '"Je vois" 用英语怎么说？',
+            'q20': '"Je ne comprends pas" 在英语中是什么意思？'
+        }
+    };
+
+    // ==================== QUIZ DATA ====================
+    const QUIZ_DATA = {
+        currentLanguage: '{{ app.request.locale|default("fr") }}',
+        courseLanguage: '{{ language }}',
+        courseLevel: '{{ niveau }}',
+        currentQuestion: 0,
+        totalQuestions: 20,
+        userAnswers: {},
+        timeLeft: 30 * 60,
+        timerInterval: null,
+
+        questions: [
+            {
+                id: 1,
+                type: 'translation',
+                questionKey: 'q1',
+                options: ['Hello', 'Goodbye', 'Thank you', 'Please'],
+                correct: 0,
+                explanation: '"Bonjour" means "Hello" in English.'
+            },
+            {
+                id: 2,
+                type: 'translation',
+                questionKey: 'q2',
+                options: ['Thank you', 'Sorry', 'Please', 'Excuse me'],
+                correct: 0,
+                explanation: '"Merci" means "Thank you" in English.'
+            },
+            {
+                id: 3,
+                type: 'vocabulary',
+                questionKey: 'q3',
+                options: ['Dog', 'Cat', 'Bird', 'Fish'],
+                correct: 0,
+                explanation: '"Chien" is the French word for "Dog".'
+            },
+            {
+                id: 4,
+                type: 'grammar',
+                questionKey: 'q4',
+                options: ['I am', 'You are', 'He is', 'She is'],
+                correct: 0,
+                explanation: '"Je suis" means "I am" in English.'
+            },
+            {
+                id: 5,
+                type: 'translation',
+                questionKey: 'q5',
+                options: ['Thank you', 'Sorry', 'Please', 'Excuse me'],
+                correct: 2,
+                explanation: '"S\'il vous plaît" means "Please" in English.'
+            },
+            {
+                id: 6,
+                type: 'vocabulary',
+                questionKey: 'q6',
+                options: ['Book', 'Pen', 'Table', 'Chair'],
+                correct: 0,
+                explanation: '"Livre" means "Book" in English.'
+            },
+            {
+                id: 7,
+                type: 'grammar',
+                questionKey: 'q7',
+                options: ['I eat', 'You eat', 'He eats', 'She eats'],
+                correct: 0,
+                explanation: '"Je mange" means "I eat" in English.'
+            },
+            {
+                id: 8,
+                type: 'vocabulary',
+                questionKey: 'q8',
+                options: ['Water', 'Coffee', 'Tea', 'Juice'],
+                correct: 0,
+                explanation: '"Eau" means "Water" in English.'
+            },
+            {
+                id: 9,
+                type: 'vocabulary',
+                questionKey: 'q9',
+                options: ['House', 'Car', 'School', 'Hospital'],
+                correct: 0,
+                explanation: '"Maison" means "House" in English.'
+            },
+            {
+                id: 10,
+                type: 'grammar',
+                questionKey: 'q10',
+                options: ['My name is', 'Your name is', 'His name is', 'Her name is'],
+                correct: 0,
+                explanation: '"Je m\'appelle" means "My name is" in English.'
+            },
+            {
+                id: 11,
+                type: 'translation',
+                questionKey: 'q11',
+                options: ['Goodbye', 'Hello', 'See you later', 'See you tomorrow'],
+                correct: 0,
+                explanation: '"Au revoir" means "Goodbye" in English.'
+            },
+            {
+                id: 12,
+                type: 'vocabulary',
+                questionKey: 'q12',
+                options: ['Bread', 'Cheese', 'Wine', 'Butter'],
+                correct: 0,
+                explanation: '"Pain" means "Bread" in English.'
+            },
+            {
+                id: 13,
+                type: 'grammar',
+                questionKey: 'q13',
+                options: ['I have', 'You have', 'He has', 'She has'],
+                correct: 0,
+                explanation: '"J\'ai" means "I have" in English.'
+            },
+            {
+                id: 14,
+                type: 'translation',
+                questionKey: 'q14',
+                options: ['Yes', 'No', 'Maybe', 'I don\'t know'],
+                correct: 0,
+                explanation: '"Oui" means "Yes" in English.'
+            },
+            {
+                id: 15,
+                type: 'vocabulary',
+                questionKey: 'q15',
+                options: ['Apple', 'Orange', 'Banana', 'Grape'],
+                correct: 0,
+                explanation: '"Pomme" means "Apple" in English.'
+            },
+            {
+                id: 16,
+                type: 'grammar',
+                questionKey: 'q16',
+                options: ['I go', 'You go', 'He goes', 'She goes'],
+                correct: 0,
+                explanation: '"Je vais" means "I go" in English.'
+            },
+            {
+                id: 17,
+                type: 'translation',
+                questionKey: 'q17',
+                options: ['How are you?', 'What is your name?', 'Where are you from?', 'How old are you?'],
+                correct: 0,
+                explanation: '"Comment ça va?" means "How are you?" in English.'
+            },
+            {
+                id: 18,
+                type: 'vocabulary',
+                questionKey: 'q18',
+                options: ['Car', 'Bicycle', 'Bus', 'Train'],
+                correct: 0,
+                explanation: '"Voiture" means "Car" in English.'
+            },
+            {
+                id: 19,
+                type: 'grammar',
+                questionKey: 'q19',
+                options: ['I see', 'You see', 'He sees', 'She sees'],
+                correct: 0,
+                explanation: '"Je vois" means "I see" in English.'
+            },
+            {
+                id: 20,
+                type: 'translation',
+                questionKey: 'q20',
+                options: ['I don\'t understand', 'I don\'t know', 'I don\'t speak', 'I don\'t like'],
+                correct: 0,
+                explanation: '"Je ne comprends pas" means "I don\'t understand" in English.'
+            }
+        ]
+    };
+
+    // ==================== QUIZ FUNCTIONS ====================
+    function setLanguage(lang) {
+        QUIZ_DATA.currentLanguage = lang;
+
+        // Appliquer RTL pour l'arabe
+        if (lang === 'ar' || lang === 'he') {
+            document.body.classList.add('rtl');
+        } else {
+            document.body.classList.remove('rtl');
+        }
+
+        // Mettre à jour l'interface
+        updateInterface();
+        updateLanguageDropdown();
+
+        // Fermer le dropdown
+        document.getElementById('languageDropdown').classList.remove('show');
+
+        // Sauvegarder la préférence
+        localStorage.setItem('preferredLanguage', lang);
+    }
+
+    function updateInterface() {
+        const t = TRANSLATIONS[QUIZ_DATA.currentLanguage];
+
+        // Mettre à jour les textes traduits
+        document.getElementById('quiz-title').textContent = t['quiz.title']
+            .replace('%language%', QUIZ_DATA.courseLanguage)
+            .replace('%niveau%', QUIZ_DATA.courseLevel);
+
+        document.getElementById('quiz-level').textContent = t['quiz.level']
+            .replace('%niveau%', QUIZ_DATA.courseLevel) + ' - 20 ' + t['quiz.questions'];
+
+        document.getElementById('progress-text').textContent = t['quiz.progress'] + ': ' +
+            Math.round(((QUIZ_DATA.currentQuestion + 1) / QUIZ_DATA.totalQuestions) * 100) + '%';
+
+        document.getElementById('question-count').textContent = t['quiz.question'] + ' ' +
+            (QUIZ_DATA.currentQuestion + 1) + '/' + QUIZ_DATA.totalQuestions;
+
+        document.getElementById('answered-count').textContent =
+            Object.keys(QUIZ_DATA.userAnswers).length + '/' + QUIZ_DATA.totalQuestions + ' ' + t['quiz.answered'];
+
+        // Mettre à jour la question
+        loadCurrentQuestion();
+    }
+
+    function updateLanguageDropdown() {
+        document.querySelectorAll('.language-item').forEach(item => {
+            item.classList.remove('active');
+            const lang = item.getAttribute('onclick').match(/'([^']+)'/)[1];
+            if (lang === QUIZ_DATA.currentLanguage) {
+                item.classList.add('active');
+            }
+        });
+    }
+
+    function loadCurrentQuestion() {
+        const question = QUIZ_DATA.questions[QUIZ_DATA.currentQuestion];
+        const t = TRANSLATIONS[QUIZ_DATA.currentLanguage];
+
+        const questionHTML = `
+        <div class="quiz-question">
+            <div class="d-flex align-items-start mb-4">
+                <span class="question-number bg-primary text-white d-inline-flex align-items-center justify-content-center rounded-circle me-3"
+                      style="width: 35px; height: 35px;">
+                    ${QUIZ_DATA.currentQuestion + 1}
+                </span>
+                <div>
+                    <h5 class="question-text mb-2">${t[question.questionKey]}</h5>
+                    <small class="text-muted d-block">
+                        ${t['instructions'].replace('%language%', QUIZ_DATA.courseLanguage)}
+                    </small>
+                    <small class="d-block text-info mt-1">
+                        <i class="fas fa-language me-1"></i>
+                        ${t['course_language'].replace('%language%', QUIZ_DATA.courseLanguage)} |
+                        ${t['your_interface'].replace('%lang%', getLanguageName(QUIZ_DATA.currentLanguage))}
+                    </small>
+                </div>
+            </div>
+
+            <div class="quiz-options">
+                ${question.options.map((option, index) => {
+            const letter = String.fromCharCode(65 + index);
+            const isSelected = QUIZ_DATA.userAnswers[question.id] === index;
+            const optionClass = isSelected ? 'quiz-option selected' : 'quiz-option';
+
+            return `
+                        <div class="${optionClass}" onclick="selectOption(${question.id}, ${index})">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio"
+                                       name="question${question.id}"
+                                       id="q${question.id}${letter}"
+                                       ${isSelected ? 'checked' : ''}>
+                                <label class="form-check-label fw-bold" for="q${question.id}${letter}">
+                                    ${letter}. ${option}
+                                </label>
+                            </div>
+                        </div>
+                    `;
+        }).join('')}
+            </div>
+        </div>
+    `;
+
+        document.getElementById('quiz-content').innerHTML = questionHTML;
+        updateProgressBar();
+        updateNavigationButtons();
+    }
+
+    function getLanguageName(langCode) {
+        const languageNames = {
+            'fr': 'Français',
+            'ar': 'العربية',
+            'en': 'English',
+            'es': 'Español',
+            'de': 'Deutsch',
+            'it': 'Italiano',
+            'pt': 'Português',
+            'zh': '中文'
+        };
+        return languageNames[langCode] || langCode;
+    }
+
+    function selectOption(questionId, optionIndex) {
+        QUIZ_DATA.userAnswers[questionId] = optionIndex;
+        updateAnsweredCount();
+        loadCurrentQuestion();
+    }
+
+    function updateAnsweredCount() {
+        const t = TRANSLATIONS[QUIZ_DATA.currentLanguage];
+        document.getElementById('answered-count').textContent =
+            Object.keys(QUIZ_DATA.userAnswers).length + '/' + QUIZ_DATA.totalQuestions + ' ' + t['quiz.answered'];
+    }
+
+    function updateProgressBar() {
+        const progress = ((QUIZ_DATA.currentQuestion + 1) / QUIZ_DATA.totalQuestions) * 100;
+        document.getElementById('quiz-progress-bar').style.width = `${progress}%`;
+    }
+
+    function updateNavigationButtons() {
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+
+        prevBtn.disabled = QUIZ_DATA.currentQuestion === 0;
+
+        if (QUIZ_DATA.currentQuestion === QUIZ_DATA.totalQuestions - 1) {
+            nextBtn.classList.add('d-none');
+            submitBtn.classList.remove('d-none');
+        } else {
+            nextBtn.classList.remove('d-none');
+            submitBtn.classList.add('d-none');
+        }
+    }
+
+    function nextQuestion() {
+        if (QUIZ_DATA.currentQuestion < QUIZ_DATA.totalQuestions - 1) {
+            QUIZ_DATA.currentQuestion++;
+            loadCurrentQuestion();
+        }
+    }
+
+    function previousQuestion() {
+        if (QUIZ_DATA.currentQuestion > 0) {
+            QUIZ_DATA.currentQuestion--;
+            loadCurrentQuestion();
+        }
+    }
+
+    function startTimer() {
+        if (QUIZ_DATA.timerInterval) clearInterval(QUIZ_DATA.timerInterval);
+
+        QUIZ_DATA.timerInterval = setInterval(() => {
+            QUIZ_DATA.timeLeft--;
+            updateTimerDisplay();
+
+            if (QUIZ_DATA.timeLeft <= 0) {
+                clearInterval(QUIZ_DATA.timerInterval);
+                submitQuiz();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(QUIZ_DATA.timeLeft / 60);
+        const seconds = QUIZ_DATA.timeLeft % 60;
+        document.getElementById('quiz-timer-display').textContent =
+            `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+        if (QUIZ_DATA.timeLeft < 300) {
+            document.getElementById('quiz-timer-display').style.color = '#ef4444';
+        }
+    }
+
+    async function submitQuiz() {
+        clearInterval(QUIZ_DATA.timerInterval);
+
+        // Calculer le score
+        let correct = 0;
+        const detailedResults = [];
+        const quizQuestions = [];
+
+        QUIZ_DATA.questions.forEach(question => {
+            const userAnswer = QUIZ_DATA.userAnswers[question.id];
+            const userAnswerText = userAnswer !== undefined ? question.options[userAnswer] : 'Non répondu';
+            const isCorrect = userAnswer === question.correct;
+
+            if (isCorrect) {
+                correct++;
+            }
+
+            // Données pour la sauvegarde
+            detailedResults.push({
+                questionId: question.id,
+                userAnswer: userAnswer,
+                isCorrect: isCorrect
+            });
+
+            // Données pour l'affichage
+            quizQuestions.push({
+                question: question.questionKey,
+                userAnswerText: userAnswerText,
+                correctAnswerText: question.options[question.correct],
+                isCorrect: isCorrect,
+                explanation: question.explanation
+            });
+        });
+
+        const score = Math.round((correct / QUIZ_DATA.totalQuestions) * 100);
+        const timeSpent = 30 * 60 - QUIZ_DATA.timeLeft;
+
+        // Créer un formulaire et le soumettre
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = window.location.href; // Même URL que le quiz
+
+        // Ajouter les champs cachés
+        const addHiddenField = (name, value) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = value;
+            form.appendChild(input);
+        };
+
+        addHiddenField('score', score);
+        addHiddenField('correct_answers', correct);
+        addHiddenField('total_questions', QUIZ_DATA.totalQuestions);
+        addHiddenField('time_spent', timeSpent);
+        addHiddenField('answers', JSON.stringify(QUIZ_DATA.userAnswers));
+        addHiddenField('question_data', JSON.stringify(quizQuestions));
+
+        // Ajouter le token CSRF (adaptez selon votre configuration)
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+        if (csrfToken) {
+            addHiddenField('_token', csrfToken);
+        }
+
+        // Soumettre le formulaire
+        document.body.appendChild(form);
+        form.submit();
+    }
+    async function saveQuizResults(score, correctAnswers, timeSpent, detailedResults, quizQuestions) {
+        try {
+            const response = await fetch('{{ path("api_quiz_save") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': '{{ csrf_token("authenticate") }}'
+                },
+                body: JSON.stringify({
+                    language: QUIZ_DATA.courseLanguage,
+                    niveau: QUIZ_DATA.courseLevel,
+                    score: score,
+                    correctAnswers: correctAnswers,
+                    totalQuestions: QUIZ_DATA.totalQuestions,
+                    timeSpent: timeSpent,
+                    answers: QUIZ_DATA.userAnswers,
+                    detailedResults: detailedResults,
+                    quizQuestions: quizQuestions,
+                    userInterfaceLanguage: QUIZ_DATA.currentLanguage
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Afficher un message de succès
+                showToast('Résultats sauvegardés avec succès !', 'success');
+                return { success: true, data: data };
+            } else {
+                showToast('Erreur: ' + data.message, 'error');
+                return { success: false, error: data.message };
+            }
+        } catch (error) {
+            console.error('Error saving quiz results:', error);
+            showToast('Erreur lors de la sauvegarde', 'error');
+            return { success: false, error: error.message };
+        }
+    }
+
+    function showResultsModal(score, correct, timeSpent, resultData) {
+        // Créer et afficher le modal Bootstrap
+        const modalHTML = `
+        <div class="modal fade" id="quizResultsModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            <i class="fas fa-poll me-2"></i>
+                            Résultats du Quiz
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <div class="result-circle ${score >= 70 ? 'result-success' : 'result-failure'} mb-4">
+                            ${score}%
+                        </div>
+
+                        <h4 class="mb-3">${score >= 70 ? 'Quiz Réussi !' : 'Quiz Échoué'}</h4>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <h5>${correct}/${QUIZ_DATA.totalQuestions}</h5>
+                                <small>Réponses correctes</small>
+                            </div>
+                            <div class="col-6">
+                                <h5>${formatTime(timeSpent)}</h5>
+                                <small>Temps passé</small>
+                            </div>
+                        </div>
+
+                        ${score >= 70 && resultData.nextLevelUnlocked ?
+            `<div class="alert alert-success">
+                                <i class="fas fa-lock-open me-2"></i>
+                                Niveau suivant débloqué !
+                            </div>` : ''
+        }
+
+                        ${resultData.pointsEarned > 0 ?
+            `<div class="alert alert-info">
+                                <i class="fas fa-star me-2"></i>
+                                +${resultData.pointsEarned} points gagnés !
+                            </div>` : ''
+        }
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i>
+                            Fermer
+                        </button>
+                        <a href="{{ path('app_user_cours_level', {'language': language, 'niveau': niveau}) }}"
+                           class="btn btn-primary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Retour au niveau
+                        </a>
+                        ${score < 70 ?
+            `<a href="{{ path('app_user_cours_level_quiz', {'language': language, 'niveau': niveau}) }}"
+                               class="btn btn-success">
+                                <i class="fas fa-redo me-2"></i>
+                                Réessayer
+                            </a>` : ''
+        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+
+        // Ajouter le modal au DOM
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Afficher le modal
+        const modal = new bootstrap.Modal(document.getElementById('quizResultsModal'));
+        modal.show();
+
+        // Nettoyer après fermeture
+        document.getElementById('quizResultsModal').addEventListener('hidden.bs.modal', function () {
+            this.remove();
+        });
+    }
+
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+    }
+    function restartQuiz() {
+        // Réinitialiser les données du quiz
+        QUIZ_DATA.currentQuestion = 0;
+        QUIZ_DATA.userAnswers = {};
+        QUIZ_DATA.timeLeft = 30 * 60;
+
+        // Réinitialiser l'interface
+        document.querySelector('.quiz-navigation').classList.remove('d-none');
+        startTimer();
+        loadCurrentQuestion();
+    }
+
+    // ==================== INITIALIZATION ====================
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gestion du sélecteur de langue
+        document.getElementById('languageToggleBtn').addEventListener('click', function() {
+            document.getElementById('languageDropdown').classList.toggle('show');
+        });
+
+        // Fermer le dropdown en cliquant à l'extérieur
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.language-selector')) {
+                document.getElementById('languageDropdown').classList.remove('show');
+            }
+        });
+
+        // Charger la langue préférée
+        const savedLanguage = localStorage.getItem('preferredLanguage') || '{{ app.request.locale|default("fr") }}';
+        setLanguage(savedLanguage);
+
+        // Initialiser le quiz
+        startTimer();
+        loadCurrentQuestion();
+
+        // Détecter la langue du navigateur
+        const browserLang = navigator.language.split('-')[0];
+        const supportedLangs = ['fr', 'ar', 'en', 'es', 'de', 'it', 'pt', 'zh'];
+        if (supportedLangs.includes(browserLang) && browserLang !== savedLanguage) {
+            setTimeout(() => setLanguage(browserLang), 1000);
+        }
+    });
+
+    // Exposer les fonctions globales
+    window.setLanguage = setLanguage;
+    window.selectOption = selectOption;
+    window.nextQuestion = nextQuestion;
+    window.previousQuestion = previousQuestion;
+    window.submitQuiz = submitQuiz;
+    window.restartQuiz = restartQuiz;
+</script>
+
+<!-- Ajouter Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

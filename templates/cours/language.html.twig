@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ language }} - PolyGlotMate</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Ajouter les drapeaux -->
+    <link rel="stylesheet" href="{{ asset('css/CourIndex.css') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icons/6.6.6/css/flag-icons.min.css">
+   <style>
+       :root {
+           --primary-color: #8b5cf6;
+           --secondary-color: #ec4899;
+           --accent-color: #06b6d4;
+           --success-color: #10b981;
+           --warning-color: #f59e0b;
+           --info-color: #3b82f6;
+           --dark-color: #1e1e2d;
+           --light-color: #f8fafc;
+           --sidebar-width: 300px;
+           --header-height: 80px;
+           --transition-speed: 0.4s;
+           --card-shadow: 0 10px 25px rgba(139, 92, 246, 0.1);
+           --hover-shadow: 0 20px 40px rgba(139, 92, 246, 0.15);
+       }
+
+       [data-bs-theme="dark"] {
+           --dark-color: #f8fafc;
+           --light-color: #1e1e2d;
+       }
+
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+       }
+
+       body {
+           font-family: 'Inter', 'Segoe UI', sans-serif;
+           background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+           overflow-x: hidden;
+           min-height: 100vh;
+       }
+
+       [data-bs-theme="dark"] body {
+           background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+       }
+
+       #sidebar-wrapper {
+           width: var(--sidebar-width);
+           height: 100vh;
+           position: fixed;
+           top: 0;
+           left: 0;
+           z-index: 1000;
+           background: linear-gradient(180deg, var(--primary-color) 0%, #7c3aed 100%);
+           color: white;
+           box-shadow: 5px 0 25px rgba(139, 92, 246, 0.3);
+           overflow-y: auto;
+       }
+
+       .sidebar-heading {
+           padding: 2rem 1.5rem;
+           border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+       }
+
+       .logo-container {
+           background: rgba(255, 255, 255, 0.2);
+           border-radius: 20px;
+           padding: 15px;
+           backdrop-filter: blur(10px);
+           border: 1px solid rgba(255, 255, 255, 0.3);
+       }
+
+       .language-progress {
+           margin: 1rem 0;
+       }
+
+       .progress-language {
+           height: 6px;
+           border-radius: 3px;
+           background: rgba(255, 255, 255, 0.2);
+           margin-bottom: 0.5rem;
+       }
+
+       .progress-bar {
+           background: rgba(255, 255, 255, 0.8);
+       }
+
+       .sidebar-category {
+           font-size: 0.8rem;
+           font-weight: 700;
+           letter-spacing: 1px;
+           text-transform: uppercase;
+           margin: 1.5rem 1rem 0.5rem;
+           padding: 0.5rem 1rem;
+           border-radius: 10px;
+           background: rgba(255, 255, 255, 0.1);
+           color: rgba(255, 255, 255, 0.9);
+       }
+
+       .list-group-item {
+           border: none;
+           border-radius: 15px !important;
+           margin: 0.5rem 1rem;
+           padding: 1rem 1.25rem;
+           transition: all 0.3s ease;
+           font-weight: 600;
+           color: rgba(255, 255, 255, 0.9);
+           background: transparent;
+           border: 1px solid transparent;
+       }
+
+       .list-group-item i {
+           width: 25px;
+           text-align: center;
+           margin-right: 12px;
+           font-size: 1.1rem;
+       }
+
+       .list-group-item:hover {
+           background: rgba(255, 255, 255, 0.15);
+           border-color: rgba(255, 255, 255, 0.3);
+           transform: translateX(5px);
+       }
+
+       .list-group-item.active {
+           background: rgba(255, 255, 255, 0.2);
+           border-color: rgba(255, 255, 255, 0.4);
+           backdrop-filter: blur(10px);
+       }
+
+       .navbar {
+           height: var(--header-height);
+           background: rgba(255, 255, 255, 0.95);
+           backdrop-filter: blur(20px);
+           border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+           padding: 1rem 2rem;
+       }
+
+       [data-bs-theme="dark"] .navbar {
+           background: rgba(30, 30, 45, 0.95);
+       }
+
+       .theme-toggle-btn {
+           background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+           border: none;
+           border-radius: 15px;
+           width: 45px;
+           height: 45px;
+           color: white;
+           transition: all 0.3s ease;
+       }
+
+       .theme-toggle-btn:hover {
+           transform: rotate(15deg);
+       }
+
+       #page-content-wrapper {
+           margin-left: var(--sidebar-width);
+           min-height: 100vh;
+           padding: 0;
+       }
+
+       .main-content {
+           padding: 2rem;
+       }
+
+       .language-card {
+           background: white;
+           border-radius: 20px;
+           padding: 1.5rem;
+           box-shadow: var(--card-shadow);
+           border: 1px solid rgba(139, 92, 246, 0.1);
+           transition: all 0.3s ease;
+           height: 100%;
+       }
+
+       [data-bs-theme="dark"] .language-card {
+           background: #252540;
+       }
+
+       .language-card:hover {
+           transform: translateY(-5px);
+           box-shadow: var(--hover-shadow);
+       }
+
+       .level-badge {
+           padding: 0.5rem 1rem;
+           border-radius: 20px;
+           font-size: 0.8rem;
+           font-weight: 600;
+       }
+
+       .level-beginner {
+           background: linear-gradient(135deg, #10b981, #059669);
+           color: white;
+       }
+
+       .level-intermediate {
+           background: linear-gradient(135deg, #f59e0b, #d97706);
+           color: white;
+       }
+
+       .level-advanced {
+           background: linear-gradient(135deg, #ef4444, #dc2626);
+           color: white;
+       }
+
+       .btn-language {
+           background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+           border: none;
+           border-radius: 15px;
+           padding: 0.75rem 1.5rem;
+           color: white;
+           font-weight: 600;
+           transition: all 0.3s ease;
+       }
+
+       .btn-language:hover {
+           transform: translateY(-2px);
+           box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+           color: white;
+       }
+
+       .user-avatar {
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+           color: white;
+           font-weight: bold;
+       }
+
+       .btn-interview {
+           background: linear-gradient(135deg, #f59e0b, #d97706);
+           color: white;
+           border: none;
+           border-radius: 15px;
+           padding: 0.75rem 1.5rem;
+           font-weight: 600;
+           transition: all 0.3s ease;
+       }
+
+       .btn-interview:hover {
+           background: linear-gradient(135deg, #d97706, #b45309);
+           color: white;
+           transform: translateY(-2px);
+           box-shadow: 0 10px 25px rgba(245, 158, 11, 0.3);
+       }
+       .navbar {
+           position: relative;
+           z-index: 1000;
+       }
+
+       /* Ajustement pour que les dropdowns apparaissent correctement */
+       .container-fluid {
+           position: relative;
+       }
+
+       /* Z-index ajusté pour que les dropdowns soient au-dessus de la citation */
+       #notificationBtn,
+       #languageDropdown,
+       .dropdown-toggle {
+           position: relative;
+           z-index: 1002;
+       }
+
+       /* Empêcher le dépassement sur mobile */
+       @media (max-width: 576px) {
+           .navbar .dropdown-menu {
+               position: fixed !important;
+               top: var(--header-height) !important;
+               right: 10px !important;
+               left: auto !important;
+               transform: none !important;
+           }
+       }
+
+       /* Style pour l'icône globe dans le dropdown langue */
+       #languageMenu .dropdown-item i {
+           color: var(--primary-color);
+           font-size: 0.9rem;
+       }
+
+       /* Ajustement des couleurs pour le mode sombre */
+       [data-bs-theme="dark"] #notificationBtn,
+       [data-bs-theme="dark"] #languageDropdown,
+       [data-bs-theme="dark"] .dropdown-toggle {
+           background: rgba(139, 92, 246, 0.15);
+           border-color: rgba(139, 92, 246, 0.3);
+           color: rgba(255, 255, 255, 0.9);
+       }
+
+       [data-bs-theme="dark"] #notificationBtn:hover,
+       [data-bs-theme="dark"] #languageDropdown:hover,
+       [data-bs-theme="dark"] .dropdown-toggle:hover {
+           background: rgba(139, 92, 246, 0.25);
+           box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+       }
+
+       /* Animation d'entrée améliorée pour les dropdowns */
+       @keyframes dropdownFadeIn {
+           0% {
+               opacity: 0;
+               transform: translateY(-10px) scale(0.95);
+           }
+           100% {
+               opacity: 1;
+               transform: translateY(0) scale(1);
+           }
+       }
+
+       .dropdown-menu.show {
+           animation: dropdownFadeIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+       }
+       .notification-dropdown {
+           width: 350px;
+           max-width: 90vw;
+           border: 1px solid rgba(139, 92, 246, 0.1);
+           box-shadow: 0 10px 30px rgba(139, 92, 246, 0.15);
+       }
+
+       [data-bs-theme="dark"] .notification-dropdown {
+           background: #1e1e2d;
+           border-color: #374151;
+       }
+
+       .notification-header {
+           background: rgba(139, 92, 246, 0.05);
+       }
+
+       .notification-item {
+           transition: all 0.2s ease;
+           cursor: pointer;
+       }
+
+       .notification-item:hover {
+           background: rgba(139, 92, 246, 0.05);
+       }
+
+       .notification-item.unread {
+           background: rgba(59, 130, 246, 0.1);
+           border-left: 3px solid #3b82f6;
+       }
+
+       .notification-item.read {
+           opacity: 0.7;
+       }
+
+       .notification-icon {
+           width: 40px;
+           height: 40px;
+           border-radius: 10px;
+           background: rgba(139, 92, 246, 0.1);
+           display: flex;
+           align-items: center;
+           justify-content: center;
+       }
+
+       .notification-unread-indicator {
+           align-self: center;
+       }
+
+       .notification-footer {
+           background: rgba(139, 92, 246, 0.03);
+       }
+
+       /* Animation pour les nouvelles notifications */
+       @keyframes newNotification {
+           0% { transform: translateY(-10px); opacity: 0; }
+           100% { transform: translateY(0); opacity: 1; }
+       }
+
+       .new-notification {
+           animation: newNotification 0.3s ease-out;
+       }
+
+       /* Badge de notification */
+       #notificationBadge {
+           font-size: 0.6rem;
+           padding: 0.2rem 0.4rem;
+           min-width: 18px;
+           height: 18px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+       }
+
+       /* Bouton de notifications */
+       #notificationBtn {
+           background: transparent;
+           border: none;
+           color: #6b7280;
+           transition: all 0.3s ease;
+           padding: 8px;
+       }
+
+       #notificationBtn:hover {
+           color: var(--primary-color);
+           transform: scale(1.1);
+       }
+
+       [data-bs-theme="dark"] #notificationBtn {
+           color: #9ca3af;
+       }
+
+       /* Notification toast */
+       .notification-toast {
+           position: fixed;
+           top: 20px;
+           right: 20px;
+           z-index: 9999;
+           min-width: 300px;
+           max-width: 400px;
+           border-radius: 10px;
+           box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+           overflow: hidden;
+           animation: slideInRight 0.3s ease-out;
+       }
+
+       @keyframes slideInRight {
+           from { transform: translateX(100%); opacity: 0; }
+           to { transform: translateX(0); opacity: 1; }
+       }
+
+       .notification-toast-header {
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+           padding: 12px 16px;
+           background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+           color: white;
+       }
+
+       .notification-toast-body {
+           padding: 16px;
+           background: white;
+       }
+
+       [data-bs-theme="dark"] .notification-toast-body {
+           background: #1e1e2d;
+           color: #e2e8f0;
+       }
+       /* ============================================
+          STYLES POUR LA NOTIFICATION DE TRADUCTION
+       ============================================ */
+       .translation-notification {
+           position: fixed;
+           top: 20px;
+           right: 20px;
+           background: white;
+           border-radius: 8px;
+           box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+           z-index: 9999;
+           width: 350px;
+           max-width: 90vw;
+           border: 1px solid #e5e7eb;
+       }
+
+       [data-bs-theme="dark"] .translation-notification {
+           background: #1e1e2d;
+           border-color: #374151;
+       }
+
+       .notification-content {
+           padding: 16px;
+       }
+
+       .notification-header {
+           display: flex;
+           justify-content: space-between;
+           align-items: center;
+           margin-bottom: 12px;
+           font-weight: 600;
+       }
+
+       .close-btn {
+           background: none;
+           border: none;
+           color: #6b7280;
+           cursor: pointer;
+           padding: 4px;
+       }
+
+       .close-btn:hover {
+           color: #374151;
+       }
+
+       .notification-body p {
+           margin-bottom: 16px;
+           color: #6b7280;
+           font-size: 0.9rem;
+       }
+
+       .notification-actions {
+           display: flex;
+           gap: 8px;
+       }
+
+       /* Positionnement des dropdowns */
+       .dropdown-menu {
+           border: 1px solid rgba(139, 92, 246, 0.2);
+           box-shadow: 0 10px 30px rgba(139, 92, 246, 0.2);
+           border-radius: var(--border-radius);
+           padding: 0;
+           overflow: hidden;
+           animation: dropdownSlideDown 0.3s ease-out;
+           margin-top: 0.5rem !important;
+           min-width: 280px;
+           z-index: 9999;
+       }
+
+       @keyframes dropdownSlideDown {
+           from {
+               opacity: 0;
+               transform: translateY(-10px);
+           }
+           to {
+               opacity: 1;
+               transform: translateY(0);
+           }
+       }
+
+       /* Container parent pour positionner les dropdowns */
+       .d-flex.align-items-center.ms-auto {
+           position: relative;
+           z-index: 1001;
+       }
+
+       /* Position spécifique pour l'apparition sur la barre de citation */
+       .navbar .dropdown-menu.show {
+           position: absolute !important;
+           top: 100% !important;
+           left: auto !important;
+           right: 0 !important;
+           transform: translateY(10px) !important;
+       }
+
+       /* Dropdown Langue */
+       #languageMenu {
+           background: white;
+           border: 1px solid rgba(139, 92, 246, 0.2);
+           box-shadow: 0 10px 30px rgba(139, 92, 246, 0.15);
+       }
+
+       [data-bs-theme="dark"] #languageMenu {
+           background: #252540;
+           border-color: rgba(139, 92, 246, 0.3);
+       }
+
+       #languageMenu .dropdown-item {
+           padding: 0.75rem 1rem;
+           font-size: 0.9rem;
+           transition: all 0.2s ease;
+           border-radius: 6px;
+           margin: 0.1rem 0.5rem;
+           width: calc(100% - 1rem);
+       }
+
+       #languageMenu .dropdown-item:hover {
+           background: rgba(139, 92, 246, 0.1);
+           transform: translateX(3px);
+       }
+
+       #languageMenu .dropdown-item:active {
+           background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+           color: white;
+       }
+
+       #languageMenu .flag-icon {
+           width: 20px;
+           height: 20px;
+           display: inline-block;
+           margin-right: 10px;
+           border-radius: 3px;
+           overflow: hidden;
+       }
+
+       /* Dropdown Notifications */
+       .notification-dropdown {
+           min-width: 380px;
+           max-width: 400px;
+           max-height: 500px;
+           border: 1px solid rgba(139, 92, 246, 0.2);
+           box-shadow: 0 15px 35px rgba(139, 92, 246, 0.15);
+           border-radius: var(--border-radius);
+           overflow: hidden;
+       }
+
+       [data-bs-theme="dark"] .notification-dropdown {
+           background: #252540;
+           border-color: rgba(139, 92, 246, 0.3);
+       }
+
+       .notification-header {
+           background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+           padding: 1.2rem 1.5rem;
+           border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+       }
+
+       .notification-list {
+           max-height: 350px;
+           overflow-y: auto;
+           padding: 0;
+       }
+
+       .notification-item {
+           padding: 1rem 1.5rem;
+           border-bottom: 1px solid rgba(139, 92, 246, 0.08);
+           transition: all 0.2s ease;
+           cursor: pointer;
+       }
+
+       .notification-item:hover {
+           background: rgba(139, 92, 246, 0.05);
+           transform: translateX(2px);
+       }
+
+       .notification-item.unread {
+           background: rgba(59, 130, 246, 0.08);
+           border-left: 3px solid var(--info-color);
+       }
+
+       [data-bs-theme="dark"] .notification-item.unread {
+           background: rgba(59, 130, 246, 0.15);
+       }
+
+       .notification-footer {
+           background: rgba(139, 92, 246, 0.05);
+           padding: 1rem 1.5rem;
+           border-top: 1px solid rgba(139, 92, 246, 0.1);
+       }
+
+       /* Dropdown Profil utilisateur */
+       .dropdown-menu[aria-labelledby*="dropdownMenuButton"] {
+           min-width: 280px;
+           border: 1px solid rgba(139, 92, 246, 0.2);
+           box-shadow: 0 10px 30px rgba(139, 92, 246, 0.15);
+       }
+
+       [data-bs-theme="dark"] .dropdown-menu[aria-labelledby*="dropdownMenuButton"] {
+           background: #252540;
+           border-color: rgba(139, 92, 246, 0.3);
+       }
+
+       .dropdown-header {
+           background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(236, 72, 153, 0.1));
+           padding: 1rem 1.5rem;
+           border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+       }
+
+       .dropdown-item {
+           padding: 0.75rem 1.5rem;
+           font-size: 0.9rem;
+           transition: all 0.2s ease;
+           border-radius: 6px;
+           margin: 0.1rem 0.5rem;
+           width: calc(100% - 1rem);
+       }
+
+       .dropdown-item:hover {
+           background: rgba(139, 92, 246, 0.1);
+           transform: translateX(3px);
+       }
+
+       .dropdown-item i {
+           width: 20px;
+           text-align: center;
+           margin-right: 10px;
+           color: var(--primary-color);
+       }
+
+       .dropdown-item.text-danger:hover {
+           background: rgba(239, 68, 68, 0.1);
+           color: var(--danger-color) !important;
+       }
+
+       .dropdown-divider {
+           margin: 0.5rem 1rem;
+           border-color: rgba(139, 92, 246, 0.1);
+       }
+
+       /* Boutons des dropdowns */
+       #notificationBtn,
+       #languageDropdown,
+       .dropdown-toggle {
+           background: rgba(139, 92, 246, 0.1);
+           border: 1px solid rgba(139, 92, 246, 0.2);
+           color: var(--primary-color);
+           transition: all 0.3s ease;
+           border-radius: 10px;
+           padding: 0.5rem 1rem;
+       }
+
+       #notificationBtn:hover,
+       #languageDropdown:hover,
+       .dropdown-toggle:hover {
+           background: rgba(139, 92, 246, 0.2);
+           transform: translateY(-2px);
+           box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+       }
+
+       /* Badge de notification sur le bouton */
+       #notificationBadge {
+           font-size: 0.65rem;
+           padding: 0.2rem 0.4rem;
+           min-width: 18px;
+           height: 18px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           background: linear-gradient(135deg, var(--danger-color), #dc2626);
+           border: 2px solid white;
+       }
+
+       [data-bs-theme="dark"] #notificationBadge {
+           border-color: #252540;
+       }
+
+       /* Animation pour le badge de notification */
+       @keyframes badgePulse {
+           0% { transform: scale(1); }
+           50% { transform: scale(1.2); }
+           100% { transform: scale(1); }
+       }
+
+       #notificationBadge.has-new {
+           animation: badgePulse 1s ease-in-out;
+       }
+
+       /* Responsive pour les dropdowns */
+       @media (max-width: 768px) {
+           .notification-dropdown {
+               min-width: 300px;
+               max-width: 90vw;
+               position: fixed !important;
+               top: var(--header-height) !important;
+               right: 10px !important;
+               left: auto !important;
+           }
+
+           .dropdown-menu {
+               min-width: 250px;
+           }
+
+           .d-flex.align-items-center.ms-auto {
+               flex-wrap: wrap;
+           }
+
+           .me-3 {
+               margin-right: 0.5rem !important;
+               margin-bottom: 0.5rem;
+           }
+       }
+
+   </style>
+
+
+</head>
+<body>
+<!-- Notification de traduction -->
+<div id="translationNotification" class="translation-notification" style="display: none;">
+    <div class="notification-content">
+        <div class="notification-header">
+            <span id="detectedLanguage"></span>
+            <button id="closeTranslationBtn" class="close-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="notification-body">
+            <p id="originalText"></p>
+            <div class="notification-actions">
+                <button id="translateBtn" class="btn btn-primary btn-sm">
+                    <i class="fas fa-language me-1"></i> <span data-i18n="notification.translate">Traduire</span>
+                </button>
+                <button id="dismissTranslationBtn" class="btn btn-outline-secondary btn-sm">
+                    <span data-i18n="notification.dismiss">Ignorer</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenu principal -->
+<div class="d-flex" id="wrapper">
+    <!-- Sidebar -->
+    <div class="border-end bg-white" id="sidebar-wrapper">
+        <!-- En-tête Sidebar -->
+        <div class="sidebar-heading text-center">
+            <a href="#" class="navbar-brand d-flex flex-column align-items-center">
+                <div class="logo-container mb-3">
+                    <i class="fas fa-language text-white fa-2x"></i>
+                </div>
+                <h3 class="text-white fw-bold mb-2" data-i18n="app.name">PolyGlot<span class="text-warning">Mate</span></h3>
+                <small class="text-white-50" data-i18n="app.tagline">Maîtriser les langues ensemble</small>
+            </a>
+
+            <!-- Progression des langues -->
+            <div class="language-progress mt-4">
+                {% if languageProgress is defined and languageProgress|length > 0 %}
+                    {% for language, data in languageProgress|slice(0, 3) %}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-white-50">{{ data.name }}</small>
+                            <small class="text-white">{{ data.percentage }}%</small>
+                        </div>
+                        <div class="progress progress-language mb-3">
+                            <div class="progress-bar"
+                                 style="width: {{ data.percentage }}%;
+                                         background-color: {{ data.color }}"
+                                 data-progress="{{ data.percentage }}"></div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-white-50 py-3">
+                        <i class="fas fa-language fa-2x mb-2"></i>
+                        <p class="mb-0">Commencez votre première langue !</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Menu de navigation -->
+        <div class="list-group list-group-flush pt-2">
+            <h6 class="sidebar-category" data-i18n="menu.learning">APPRENTISSAGE</h6>
+            <a href="{{ path('user_dashboard') }}" class="list-group-item list-group-item-action ">
+                <i class="fas fa-home me-2"></i> <span data-i18n="menu.dashboard">Tableau de Bord</span>
+            </a>
+            <a href="{{ path('app_user_cours_index') }}" class="list-group-item list-group-item-action active">
+                <i class="fas fa-book me-2"></i> <span data-i18n="menu.my_courses">Mes Cours</span>
+            </a>
+            <a href="{{ path('app_profile') }}" class="list-group-item list-group-item-action">
+                <i class="fas fa-user me-2"></i> <span data-i18n="menu.profile">Mon Profil</span>
+            </a>
+            <a href="{{ path('app_progress_index') }}" class="list-group-item list-group-item-action">
+                <i class="fas fa-chart-line me-2"></i> <span data-i18n="menu.progression">Progression</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div id="page-content-wrapper">
+        <!-- Navigation supérieure -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-3">
+            <div class="container-fluid">
+                <button class="btn theme-toggle-btn me-4" id="theme-switch" type="button">
+                    <i class="fas fa-sun"></i>
+                </button>
+
+                <!-- Menu mobile -->
+                <button class="btn btn-outline-primary d-lg-none me-3" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="d-flex align-items-center ms-auto">
+                    <!-- Sélecteur de langue -->
+                    <div class="dropdown me-3">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" id="languageDropdown">
+                            <i class="fas fa-globe me-2"></i> <span id="current-language-display">{{ app.request.locale|upper }}</span>
+                        </button>
+                        <ul class="dropdown-menu" id="languageMenu">
+                            <li><a class="dropdown-item change-locale" href="#" data-locale="en"><span class="flag-icon flag-us"></span> English</a></li>
+                            <li><a class="dropdown-item change-locale" href="#" data-locale="fr"><span class="flag-icon flag-fr"></span> Français</a></li>
+                            <li><a class="dropdown-item change-locale" href="#" data-locale="es"><span class="flag-icon flag-es"></span> Español</a></li>
+                            <li><a class="dropdown-item change-locale" href="#" data-locale="de"><span class="flag-icon flag-de"></span> Deutsch</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Notifications -->
+                    <!-- Notifications - Nouveau dropdown -->
+                    <div class="dropdown me-3">
+                        <button class="btn btn-icon position-relative" type="button" id="notificationBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bell"></i>
+                            {% if unread_notifications_count > 0 %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge">
+                {{ unread_notifications_count }}
+            </span>
+                            {% endif %}
+                        </button>
+
+                        <!-- Dropdown des notifications -->
+                        <div class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="notificationBtn">
+                            <div class="notification-header p-3 border-bottom">
+                                <h6 class="mb-0 fw-bold" data-i18n="notifications.title">Notifications</h6>
+                                <small class="text-muted" data-i18n="notifications.subtitle">Vos dernières activités</small>
+                            </div>
+
+                            <div class="notification-list" id="notificationList" style="max-height: 400px; overflow-y: auto;">
+                                <!-- Les notifications seront chargées ici -->
+                                {% if notifications is defined and notifications|length > 0 %}
+                                    {% for notification in notifications %}
+                                        <div class="notification-item p-3 border-bottom" data-notification-id="{{ notification.id }}">
+                                            <div class="d-flex">
+                                                <div class="notification-icon me-3">
+                                                    {% if notification.type == 'new_course' %}
+                                                        <i class="fas fa-book text-primary"></i>
+                                                    {% elseif notification.type == 'quiz_completed' %}
+                                                        <i class="fas fa-check-circle text-success"></i>
+                                                    {% elseif notification.type == 'achievement' %}
+                                                        <i class="fas fa-trophy text-warning"></i>
+                                                    {% elseif notification.type == 'message' %}
+                                                        <i class="fas fa-comment text-info"></i>
+                                                    {% else %}
+                                                        <i class="fas fa-bell text-secondary"></i>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="flex-grow-1">
+                                                    <h6 class="mb-1">{{ notification.title }}</h6>
+                                                    <p class="mb-1 small text-muted">{{ notification.message }}</p>
+                                                    <small class="text-muted">{{ notification.createdAt|date('d/m/Y H:i') }}</small>
+                                                </div>
+                                                {% if not notification.isRead %}
+                                                    <div class="notification-unread-indicator">
+                                                        <span class="badge bg-primary rounded-circle" style="width: 8px; height: 8px;"></span>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-bell-slash fa-2x text-muted mb-3"></i>
+                                        <p class="text-muted mb-0" data-i18n="notifications.empty">Aucune notification</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="notification-footer p-3 border-top">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ path('notifications_index') }}" class="btn btn-sm btn-outline-primary" data-i18n="notifications.see_all">
+                                        Voir tout
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="markAllAsRead()" data-i18n="notifications.mark_all_read">
+                                        Tout marquer comme lu
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profil utilisateur -->
+                    <div class="dropdown">
+                        <button class="btn dropdown-toggle d-flex align-items-center" type="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar ms-3">
+                                {% if app.user and app.user.profile and app.user.profile.photo %}
+                                    <img src="{{ asset('uploads/profiles/' ~ app.user.profile.photo) }}"
+                                         alt="{{ app.user.username }}"
+                                         class="rounded-circle"
+                                         style="width: 40px; height: 40px; object-fit: cover;">
+                                {% else %}
+                                    <span class="text-white fw-bold">
+            {% if app.user %}
+                {{ (app.user.username)|first|upper }}
+            {% else %}
+                U
+            {% endif %}
+        </span>
+                                {% endif %}
+                            </div>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li class="dropdown-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar ms-3">
+                                        {% if app.user and app.user.profile and app.user.profile.photo %}
+                                            <img src="{{ asset('uploads/profiles/' ~ app.user.profile.photo) }}"
+                                                 alt="{{ app.user.username }}"
+                                                 class="rounded-circle"
+                                                 style="width: 40px; height: 40px; object-fit: cover;">
+                                        {% else %}
+                                            <span class="text-white fw-bold">
+            {% if app.user %}
+                {{ (app.user.username)|first|upper }}
+            {% else %}
+                U
+            {% endif %}
+        </span>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <strong>
+                                            {% if app.user %}
+                                                {% if app.user.profile and app.user.profile.prenom %}
+                                                    {{ app.user.profile.prenom }} {{ app.user.profile.nom }}
+                                                {% else %}
+                                                    {{ app.user.username }}
+                                                {% endif %}
+                                            {% else %}
+                                                Utilisateur
+                                            {% endif %}
+                                        </strong>
+                                        <br>
+                                        <small class="text-muted">
+                                            {% if app.user %}
+                                                {{ app.user.email }}
+                                            {% else %}
+                                                Non connecté
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="fas fa-user me-2"></i> <span data-i18n="menu.profile">Mon Profil</span></a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> <span data-i18n="menu.settings">Paramètres</span></a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ path('app_logout') }}"><i class="fas fa-sign-out-alt me-2"></i> <span data-i18n="menu.logout">Déconnexion</span></a></li>
+                        </ul>
+                    </div></div>
+            </div>
+        </nav>
+
+        <div class="main-content">
+            <div class="row mb-4">
+                <div class="col">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ path('app_user_cours_index') }}"><span data-i18n="menu.my_courses">Mes Cours</span></a></li>
+                            <li class="breadcrumb-item active">{{ language }}</li>
+                        </ol>
+                    </nav>
+
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-3"
+                             style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));">
+                            {% set firstLevelCourses = coursesByLevel['débutant'] %}
+                            {% if firstLevelCourses|length > 0 %}
+                                <i class="{{ firstLevelCourses[0].iconeMatiere }} text-white fa-xl"></i>
+                            {% else %}
+                                <i class="fas fa-language text-white fa-xl"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h1 class="fw-bold mb-1">{{ language }}</h1>
+                            <p class="text-muted mb-0" id="timeGreeting">
+                                <!-- La salutation sera mise à jour par JavaScript -->
+                                <span data-i18n="greeting.morning">Choisissez un niveau pour commencer votre apprentissage</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+
+            <div class="row g-4">
+                {% for niveau in ['débutant', 'intermédiaire', 'avancé'] %}
+                    {% set levelCourses = coursesByLevel[niveau] %}
+                    {% set progress = userProgress[niveau] %}
+                    {% set isUnlocked = progressService.isLevelUnlocked(language, niveau) %}
+                    {% set isLevelCompleted = levelCompletion[niveau] ?? false %}
+                    {% set courseCount = levelCourses|length %}
+                    {% set completedInLevel = progressService.getCompletedCoursesCount(language, niveau) %}
+
+                    <div class="col-lg-4">
+                        <div class="language-card {% if not isUnlocked %}locked-card{% endif %}">
+                            {% if not isUnlocked %}
+                                <div class="lock-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <span class="level-badge
+                                        {% if niveau == 'débutant' %}level-beginner
+                                        {% elseif niveau == 'intermédiaire' %}level-intermediate
+                                        {% else %}level-advanced{% endif %}">
+                                        {{ niveau|capitalize }}
+                                    </span>
+                                    {% if not isUnlocked %}
+                                        <span class="badge bg-secondary ms-2">
+                                            <i class="fas fa-lock me-1"></i> <span data-i18n="notification.translate">Verrouillé</span>
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                {% if progress and progress.quizScore %}
+                                    <span class="badge bg-info">
+                                        <i class="fas fa-trophy me-1"></i> {{ progress.quizScore|number_format(1) }}%
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <h4 class="fw-bold mb-3">{{ language }} - {{ niveau|capitalize }}</h4>
+
+                            <div class="mb-4">
+                                <p class="text-muted mb-3">
+                                    {% if niveau == 'débutant' %}
+                                        <span data-i18n="stats.completed_courses">Apprenez les bases fondamentales avec</span> {{ courseCount }} <span data-i18n="menu.my_courses">cours</span> et exercices simples.
+                                    {% elseif niveau == 'intermédiaire' %}
+                                        <span data-i18n="stats.study_time">Approfondissez vos connaissances avec</span> {{ courseCount }} <span data-i18n="menu.my_courses">cours</span> et concepts plus complexes.
+                                    {% else %}
+                                        <span data-i18n="stats.completed_quizzes">Maîtrisez la langue avec</span> {{ courseCount }} <span data-i18n="menu.my_courses">cours</span> et situations complexes.
+                                    {% endif %}
+                                </p>
+
+                                <div class="d-flex align-items-center text-muted mb-2">
+                                    <i class="fas fa-book me-2"></i>
+                                    <small>{{ courseCount }} <span data-i18n="menu.my_courses">cours disponibles</span></small>
+                                </div>
+
+                                {% if isUnlocked %}
+                                    <div class="d-flex align-items-center text-muted mb-2">
+                                        <i class="fas fa-check-circle me-2 text-success"></i>
+                                        <small>{{ completedInLevel }}/{{ courseCount }} <span data-i18n="stats.completed_courses">cours terminés</span></small>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex gap-2 mb-3">
+                                {% if isUnlocked %}
+                                    <a href="{{ path('app_user_cours_level', {'language': language, 'niveau': niveau}) }}"
+                                       class="btn btn-language flex-fill">
+                                        <i class="fas fa-play me-2"></i>
+                                        {% if completedInLevel > 0 %}
+                                            <span data-i18n="button.continue">Continuer les cours</span>
+                                        {% else %}
+                                            <span data-i18n="button.start_session">Commencer les cours</span>
+                                        {% endif %}
+                                    </a>
+                                {% else %}
+                                    <button class="btn btn-secondary flex-fill" disabled>
+                                        <i class="fas fa-lock me-2"></i> <span data-i18n="notification.translate">Verrouillé</span>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Instructions avec bouton entretien -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="language-card bg-light">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-info-circle me-2 text-primary"></i><span data-i18n="daily.quote">Comment progresser ?</span></h5>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-success d-flex align-items-center justify-content-center me-3"
+                                         style="width: 40px; height: 40px;">
+                                        <i class="fas fa-play text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1" data-i18n="button.start_session">1. Commencez par le débutant</h6>
+                                        <small class="text-muted" data-i18n="greeting.morning">Le niveau débutant est accessible immédiatement</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center me-3"
+                                         style="width: 40px; height: 40px;">
+                                        <i class="fas fa-book text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1" data-i18n="menu.my_courses">2. Étudiez tous les cours</h6>
+                                        <small class="text-muted" data-i18n="recent.courses">Terminez tous les cours du niveau actuel</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center me-3"
+                                         style="width: 40px; height: 40px;">
+                                        <i class="fas fa-trophy text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1" data-i18n="stats.completed_quizzes">3. Passez le quiz final</h6>
+                                        <small class="text-muted" data-i18n="stats.completed_courses">Obtenez 70% pour débloquer le niveau suivant</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BOUTON ENTRETIEN AJOUTÉ -->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ajouter la notification de traduction -->
+<div id="translationNotification" class="alert alert-info alert-dismissible fade show position-fixed d-none" style="top: 20px; right: 20px; z-index: 1050; max-width: 400px;">
+    <div class="d-flex align-items-start">
+        <i class="fas fa-language me-3 mt-1 fa-lg"></i>
+        <div class="flex-grow-1">
+            <strong id="detectedLanguage"></strong><br>
+            <small id="originalText" class="text-muted"></small>
+            <div class="mt-2">
+                <button class="btn btn-sm btn-primary me-2" id="translateBtn">
+                    <i class="fas fa-check me-1"></i> <span data-i18n="notification.translate">Traduire</span>
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" id="dismissTranslationBtn">
+                    <span data-i18n="notification.dismiss">Ignorer</span>
+                </button>
+                <button type="button" class="btn-close ms-2" id="closeTranslationBtn"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const themeSwitch = document.getElementById('theme-switch');
+        if (themeSwitch) {
+            themeSwitch.addEventListener('click', function() {
+                const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-bs-theme', newTheme);
+
+                const icon = this.querySelector('i');
+                icon.className = newTheme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
+            });
+        }
+    });
+</script>
+<script>
+    // ============================================
+    // SYSTÈME DE NOTIFICATIONS EN TEMPS RÉEL
+    // ============================================
+
+    class NotificationSystem {
+        constructor() {
+            this.socket = null;
+            this.notificationSound = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3');
+            this.notificationSound.volume = 0.3;
+            this.lastCheck = null;
+            this.checkInterval = 30000; // 30 secondes
+            this.userId = {{ app.user.id ?? 'null' }};
+        }
+
+        // Initialiser le système
+        init() {
+            if (!this.userId) return;
+
+            this.loadNotifications();
+            this.setupEventListeners();
+            this.startPolling();
+
+            // Initialiser WebSocket (optionnel)
+            // this.initWebSocket();
+        }
+
+        // Charger les notifications
+        async loadNotifications() {
+            try {
+                const response = await fetch('/api/notifications/');
+                const data = await response.json();
+
+                if (data.success) {
+                    this.updateNotificationBadge(data.unreadCount);
+                    this.renderNotifications(data.notifications);
+                }
+            } catch (error) {
+                console.error('Erreur chargement notifications:', error);
+            }
+        }
+
+        // Mettre à jour le badge
+        updateNotificationBadge(count) {
+            const badge = document.getElementById('notificationBadge');
+            const notificationBtn = document.getElementById('notificationBtn');
+
+            if (count > 0) {
+                if (!badge) {
+                    // Créer le badge s'il n'existe pas
+                    const span = document.createElement('span');
+                    span.id = 'notificationBadge';
+                    span.className = 'position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger';
+                    span.style.cssText = 'font-size: 0.6rem; padding: 0.2rem 0.4rem;';
+                    span.textContent = count;
+                    notificationBtn.appendChild(span);
+                } else {
+                    badge.textContent = count;
+                    badge.style.display = 'flex';
+                }
+
+                // Animation du badge
+                notificationBtn.style.animation = 'none';
+                setTimeout(() => {
+                    notificationBtn.style.animation = 'shake 0.5s ease-in-out';
+                }, 10);
+            } else if (badge) {
+                badge.style.display = 'none';
+            }
+        }
+
+        // Afficher les notifications
+        renderNotifications(notifications) {
+            const container = document.getElementById('notificationList');
+            if (!container) return;
+
+            if (notifications.length === 0) {
+                container.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="fas fa-bell-slash fa-2x text-muted mb-3"></i>
+                    <p class="text-muted mb-0" data-i18n="notifications.empty">Aucune notification</p>
+                </div>
+            `;
+                return;
+            }
+
+            container.innerHTML = notifications.map(notification => `
+            <div class="notification-item p-3 border-bottom ${notification.isRead ? 'read' : 'unread'}"
+                 data-notification-id="${notification.id}"
+                 onclick="notificationSystem.markAsRead(${notification.id}, this)">
+                <div class="d-flex">
+                    <div class="notification-icon me-3">
+                        <i class="${notification.icon || 'fas fa-bell'} ${this.getIconColor(notification.type)}"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">${notification.title}</h6>
+                        <p class="mb-1 small text-muted">${notification.message}</p>
+                        <small class="text-muted">${notification.createdAt}</small>
+                    </div>
+                    ${!notification.isRead ? `
+                        <div class="notification-unread-indicator">
+                            <span class="badge bg-primary rounded-circle" style="width: 8px; height: 8px;"></span>
+                        </div>
+                    ` : ''}
+                </div>
+            </div>
+        `).join('');
+        }
+
+        // Marquer comme lu
+        async markAsRead(notificationId, element = null) {
+            try {
+                const response = await fetch(`/api/notifications/${notificationId}/read`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    this.updateNotificationBadge(data.unreadCount);
+
+                    if (element) {
+                        element.classList.remove('unread');
+                        element.classList.add('read');
+
+                        // Supprimer l'indicateur non lu
+                        const indicator = element.querySelector('.notification-unread-indicator');
+                        if (indicator) {
+                            indicator.remove();
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Erreur marquer comme lu:', error);
+            }
+        }
+
+        // Marquer tout comme lu
+        async markAllAsRead() {
+            try {
+                const response = await fetch('/api/notifications/read-all', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    this.updateNotificationBadge(0);
+
+                    // Mettre à jour l'affichage
+                    const items = document.querySelectorAll('.notification-item');
+                    items.forEach(item => {
+                        item.classList.remove('unread');
+                        item.classList.add('read');
+
+                        const indicator = item.querySelector('.notification-unread-indicator');
+                        if (indicator) {
+                            indicator.remove();
+                        }
+                    });
+
+                    // Notification de succès
+                    this.showToast('✅ Toutes les notifications ont été marquées comme lues');
+                }
+            } catch (error) {
+                console.error('Erreur marquer tout comme lu:', error);
+            }
+        }
+
+        // Afficher une notification toast
+        showToast(title, message = '', type = 'info', duration = 5000) {
+            const toast = document.createElement('div');
+            toast.className = 'notification-toast';
+            toast.innerHTML = `
+            <div class="notification-toast-header">
+                <div>
+                    <strong>${title}</strong>
+                </div>
+                <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+            <div class="notification-toast-body">
+                ${message}
+            </div>
+        `;
+
+            document.body.appendChild(toast);
+
+            // Jouer le son
+            this.notificationSound.play().catch(e => console.log('Son notification ignoré'));
+
+            // Supprimer après la durée
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, duration);
+        }
+
+        // Vérifier les nouvelles notifications périodiquement
+        startPolling() {
+            setInterval(() => {
+                this.checkNewNotifications();
+            }, this.checkInterval);
+        }
+
+        // Vérifier les nouvelles notifications
+        async checkNewNotifications() {
+            try {
+                const response = await fetch('/api/notifications/unread-count');
+                const data = await response.json();
+
+                if (data.success && data.unreadCount > 0) {
+                    // Vérifier si le nombre a changé
+                    const badge = document.getElementById('notificationBadge');
+                    const currentCount = badge ? parseInt(badge.textContent) : 0;
+
+                    if (data.unreadCount > currentCount) {
+                        // Nouvelle notification
+                        this.showNewNotification();
+                        this.loadNotifications(); // Recharger la liste
+                    }
+
+                    this.updateNotificationBadge(data.unreadCount);
+                }
+            } catch (error) {
+                console.error('Erreur vérification notifications:', error);
+            }
+        }
+
+        // Afficher une nouvelle notification
+        showNewNotification() {
+            // Animation sur le bouton
+            const btn = document.getElementById('notificationBtn');
+            btn.classList.add('new-notification');
+
+            setTimeout(() => {
+                btn.classList.remove('new-notification');
+            }, 1000);
+
+            // Toast de notification
+            this.showToast('🔔 Nouvelle notification', 'Vous avez de nouvelles notifications', 'info');
+        }
+
+        // Obtenir la couleur de l'icône
+        getIconColor(type) {
+            const colors = {
+                'new_course': 'text-primary',
+                'quiz_completed': 'text-success',
+                'achievement': 'text-warning',
+                'message': 'text-info',
+                'default': 'text-secondary'
+            };
+
+            return colors[type] || colors.default;
+        }
+
+        // Configurer les écouteurs d'événements
+        setupEventListeners() {
+            // Écouter les clics sur les notifications
+            document.addEventListener('click', (e) => {
+                const notificationItem = e.target.closest('.notification-item');
+                if (notificationItem && notificationItem.dataset.notificationId) {
+                    const notificationId = parseInt(notificationItem.dataset.notificationId);
+                    this.markAsRead(notificationId, notificationItem);
+
+                    // Suivre le lien si présent
+                    const link = notificationItem.querySelector('a');
+                    if (link) {
+                        e.preventDefault();
+                        window.location.href = link.href;
+                    }
+                }
+            });
+
+            // Bouton "Tout marquer comme lu"
+            const markAllBtn = document.querySelector('[onclick="markAllAsRead()"]');
+            if (markAllBtn) {
+                markAllBtn.onclick = (e) => {
+                    e.preventDefault();
+                    this.markAllAsRead();
+                };
+            }
+        }
+
+        // Initialiser WebSocket (pour les notifications en temps réel)
+        initWebSocket() {
+            if (!window.WebSocket) return;
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/notifications/${this.userId}`;
+
+            this.socket = new WebSocket(wsUrl);
+
+            this.socket.onopen = () => {
+                console.log('Connexion WebSocket établie');
+            };
+
+            this.socket.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                this.handleWebSocketMessage(data);
+            };
+
+            this.socket.onclose = () => {
+                console.log('Connexion WebSocket fermée');
+                setTimeout(() => this.initWebSocket(), 5000);
+            };
+
+            this.socket.onerror = (error) => {
+                console.error('Erreur WebSocket:', error);
+            };
+        }
+
+        handleWebSocketMessage(data) {
+            switch (data.type) {
+                case 'NEW_NOTIFICATION':
+                    this.showNewNotification();
+                    this.loadNotifications();
+                    break;
+                case 'NEW_COURSE':
+                    this.showToast(
+                        '🎉 Nouveau cours !',
+                        `Un nouveau cours de ${data.language} a été ajouté : ${data.courseTitle}`,
+                        'new_course'
+                    );
+                    this.loadNotifications();
+                    break;
+            }
+        }
+    }
+
+    // Initialiser le système
+    const notificationSystem = new NotificationSystem();
+
+    // Fonctions globales
+    window.markAllAsRead = () => notificationSystem.markAllAsRead();
+
+    // Démarrer quand le DOM est chargé
+    document.addEventListener('DOMContentLoaded', () => {
+        notificationSystem.init();
+
+        // Ajouter l'animation shake
+        const style = document.createElement('style');
+        style.textContent = `
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(10deg); }
+            50% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+    `;
+        document.head.appendChild(style);
+    });
+</script>
+<!-- IMPORTANT : Charger votre fichier language.js APRès Bootstrap -->
+<script src="{{ asset('js/language.js') }}"></script>
+
+</body>
+</html>

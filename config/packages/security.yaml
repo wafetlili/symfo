@@ -1,0 +1,54 @@
+security:
+  # 🔐 Configuration du hashage des mots de passe
+  password_hashers:
+    App\Entity\User:
+      algorithm: auto
+
+  # 👤 Chargement des utilisateurs depuis l'entité User
+  providers:
+    app_user_provider:
+      entity:
+        class: App\Entity\User
+        property: email
+
+  # 🔥 Configuration des firewalls (pare-feux de sécurité)
+  firewalls:
+    dev:
+      pattern: ^/(_(profiler|wdt)|css|images|js)/
+      security: false
+
+    main:
+      lazy: true
+      provider: app_user_provider
+      custom_authenticator: App\Security\ConnexionAuthenticator
+
+      logout:
+        path: app_logout
+        # redirect après déconnexion
+        target: app_login
+
+      remember_me:
+        secret: '%kernel.secret%'
+        lifetime: 604800   # 7 jours
+        path: /
+        # always_remember_me: true
+
+  # 🛡️ Contrôle d'accès par rôle
+  access_control:
+    - { path: ^/admin, roles: ROLE_ADMIN }
+    - { path: ^/user, roles: ROLE_USER }
+    - { path: ^/cours, roles: ROLE_USER }
+    - { path: ^/login, roles: PUBLIC_ACCESS }
+    - { path: ^/register, roles: PUBLIC_ACCESS }
+    - { path: ^/, roles: PUBLIC_ACCESS }
+
+
+# ⚙️ Paramètres spécifiques pour l'environnement de test
+when@test:
+  security:
+    password_hashers:
+      App\Entity\User:
+        algorithm: auto
+        cost: 4       # pour bcrypt
+        time_cost: 3  # pour argon2i
+        memory_cost: 10
